@@ -1,13 +1,15 @@
-import { useInfiniteMediaAssets } from "@/hooks/mediaAsset/useInfiniteMediaAssets"
-import { type MediaAssetSummaryResponse, type ScrollParams } from "@/types"
+import { useEffect, useMemo, useRef } from "react";
+import { useVirtualizer } from "@tanstack/react-virtual";
+import { useInfiniteMediaAssets } from "@/hooks/mediaAsset/useInfiniteMediaAssets";
+import { useGridColumns } from "@/hooks/useGridColumns";
+import { type ScrollParams } from "@/types";
 import { Spinner } from "../ui/spinner";
 import MediaAssetCard from "./media-asset-card";
-import { useEffect, useMemo, useRef } from "react";
-import { AnimatePresence } from "motion/react";
 
-type GalleryRow =
-    | { type: "header"; key: string; label: string }
-    | { type: "photo"; key: string; item: MediaAssetSummaryResponse };
+const params: ScrollParams = {
+    order: "DESC",
+    size: 30,
+};
 
 const formatter = new Intl.DateTimeFormat("en-US", {
     month: "long",
@@ -15,70 +17,68 @@ const formatter = new Intl.DateTimeFormat("en-US", {
     timeZone: "UTC",
 });
 
-const dateToLabel = (key: string) =>
-    formatter.format(new Date(`${key}-01T00:00:00Z`));
-
-const formatData = (data: MediaAssetSummaryResponse[] | undefined): GalleryRow[] => {
-    const rows: GalleryRow[] = [];
-    let currentDate = "";
-
-    for (const ma of data ?? []) {
-        const date = ma.takenAt.substring(0, 7);
-        if (date !== currentDate) {
-            rows.push({ type: "header", key: date, label: dateToLabel(date) });
-            currentDate = date;
-        }
-        rows.push({ type: "photo", key: ma.id, item: ma });
-    }
-    return rows;
-};
+const toLabel = (takenAt: string) =>
+    formatter.format(new Date(`${takenAt.substring(0, 7)}-01T00:00:00Z`));
 
 export default function HomeGallery() {
-    const params: ScrollParams = {
-        order: "DESC",
-        size: 10,
-    }
-    const sentinelRef = useRef<HTMLDivElement>(null);
+    const parentRef = useRef<HTMLDivElement>(null);
+    const { ref, columns } = useGridColumns();
     const { data, hasNextPage, fetchNextPage, isFetchingNextPage, status, error } = useInfiniteMediaAssets(params);
-    const column = 3;
 
-    const formattedData = useMemo(() => formatData(data?.pages.flatMap(page => page.items)), [data, column]);
+    const items = useMemo(() => data?.pages.flatMap((page) => page.items) ?? [], [data]);
+    const rowCount = Math.ceil(items.length / columns);
+
+    const virtualizer = useVirtualizer({
+        count: rowCount,
+        getScrollElement: () => parentRef.current,
+        estimateSize: () => 200,
+        overscan: 5,
+    });
+
+    const virtualItems = virtualizer.getVirtualItems();
+    const lastIndex = virtualItems[virtualItems.length - 1]?.index ?? -1;
 
     useEffect(() => {
-        const sentinel = sentinelRef.current;
-        if (!sentinel) return;
-        const observer: IntersectionObserver = new IntersectionObserver((entries) => {
-            if (entries[0].isIntersecting && hasNextPage)
-                fetchNextPage();
+        if (lastIndex >= rowCount - 1 && hasNextPage && !isFetchingNextPage) {
+            fetchNextPage();
+        }
+    }, [lastIndex, rowCount, hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-        }, { rootMargin: "300px" });
-        observer.observe(sentinel);
-        return () => observer.disconnect();
-    }, [hasNextPage, isFetchingNextPage]);
+    if (status === "pending") return <Spinner />;
+    if (status === "error") return <p>{error.message}</p>;
+
+    const firstVisibleRow = virtualizer.range?.startIndex ?? 0;
+    const firstVisibleItem = items[firstVisibleRow * columns];
+    const currentLabel = firstVisibleItem ? toLabel(firstVisibleItem.takenAt) : "";
 
     return (
-        <>
-            {status === "pending" ? (
-                <Spinner />
-            ) : status === "error" ? (
-                <p>{error.message}</p>
-            ) : (
-                <div className="grid w-full grid-cols-2 gap-1 sm:grid-cols-[repeat(auto-fill,minmax(150px,1fr))]">
-                    <AnimatePresence>
-                        {formattedData.map(row =>
-                            row.type === "header" ? (
-                                <div key={row.key} className="col-span-full mt-10 first:mt-0">
-                                    {row.label}
-                                </div>
-                            ) : (
-                                <MediaAssetCard key={row.key} ma={row.item} />
-                            )
-                        )}
-                    </AnimatePresence>
+        <div ref={ref} className="w-full px-1">
+            <div ref={parentRef} className="h-screen overflow-auto">
+                <div className="sticky top-0 z-10 h-10 bg-background/90 px-1 py-2 font-medium backdrop-blur">
+                    {currentLabel}
                 </div>
-            )}
-            {isFetchingNextPage && <Spinner />}
-            <div ref={sentinelRef} className="h-0.5 w-full"></div>
-        </>
+                <div style={{ height: virtualizer.getTotalSize(), width: "100%", position: "relative" }}>
+                    {virtualItems.map((vr) => (
+                        <div
+                            key={vr.key}
+                            data-index={vr.index}
+                            ref={virtualizer.measureElement}
+                            className="absolute top-0 left-0 w-full"
+                            style={{ transform: `translateY(${vr.start}px)` }}
+                        >
+                            <div
+                                className="grid gap-1 pb-1"
+                                style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+                            >
+                                {items.slice(vr.index * columns, (vr.index + 1) * columns).map((ma) => (
+                                    <MediaAssetCard key={ma.id} ma={ma} />
+                                ))}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+                {isFetchingNextPage && <Spinner />}
+            </div>
+        </div>
     );
 }

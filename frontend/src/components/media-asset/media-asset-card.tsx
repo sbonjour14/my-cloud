@@ -6,7 +6,6 @@ import { useDeleteMediaAsset } from "@/hooks/mediaAsset";
 import axios from "axios";
 import type { BaseUIEvent } from "@base-ui/react/types";
 import { useState } from "react";
-import { motion } from "motion/react"
 
 export default function MediaAssetCard({ ma }: { ma: MediaAssetSummaryResponse }) {
     const TypeIcon = ma.type === "VIDEO" ? Video : ImageIcon;
@@ -34,14 +33,6 @@ export default function MediaAssetCard({ ma }: { ma: MediaAssetSummaryResponse }
     }
 
     return (
-        <motion.div
-            layout
-            initial={{opacity: 0}}
-            animate={{opacity: 1}}
-            transition={{duration: 0.4}}
-            exit={{opacity: 0}}
-        >
-
             <Card className="group w-full min-w-0 cursor-pointer gap-0 p-0! rounded-none" >
                 <CardContent className="p-0! ring-0! border-0!">
 
@@ -59,12 +50,12 @@ export default function MediaAssetCard({ ma }: { ma: MediaAssetSummaryResponse }
                             </Button>
                         </div>
                         {ma.hasThumbnail ? (
-                            <img
-                                src={getThumbnailUrl()}
-                                alt={"image"}
-                                loading="lazy"
-                                className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
-                            />
+                        <img
+                            src={getThumbnailUrl()}
+                            alt="image"
+                            decoding="async"
+                            className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
                         ) : (
                             <div className="flex size-full items-center justify-center">
                                 <TypeIcon
@@ -76,6 +67,5 @@ export default function MediaAssetCard({ ma }: { ma: MediaAssetSummaryResponse }
                     </div>
                 </CardContent>
             </Card>
-        </motion.div>
     );
 }
