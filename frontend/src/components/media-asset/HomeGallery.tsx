@@ -63,7 +63,7 @@ export default function HomeGallery() {
             ) : status === "error" ? (
                 <p>{error.message}</p>
             ) : (
-                <div className="grid w-full grid-cols-[repeat(auto-fill,180px)]">
+                <div className="grid w-full grid-cols-2 gap-1 sm:grid-cols-[repeat(auto-fill,minmax(150px,1fr))]">
                     <AnimatePresence>
                         {formattedData.map(row =>
                             row.type === "header" ? (
