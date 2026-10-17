@@ -94,6 +94,7 @@ public class FileService {
             while (byteBuffer.hasRemaining())
                 channel.write(byteBuffer);
         } catch (IOException e) {
+            System.err.println(e.getMessage());
             return false;
         }
         return true;

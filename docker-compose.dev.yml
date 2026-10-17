@@ -46,7 +46,7 @@ services:
     volumes:
       - ./backend/src:/app/src
       - ./backend/pom.xml:/app/pom.xml
-      - ${DISK_PATH}:/app/uploads
+      - ${DISK_PATH_DEV}:/app/uploads
       - maven-repo:/root/.m2
     depends_on:
       - db
@@ -81,7 +81,7 @@ services:
       BACKEND_URL: http://backend:8080
       THUMBNAIL_CALLBACK_SECRET: ${THUMBNAIL_CALLBACK_SECRET}
     volumes:
-      - ${DISK_PATH}:/app/uploads
+      - ${DISK_PATH_DEV}:/app/uploads
     depends_on:
       - rabbitmq
       - backend
