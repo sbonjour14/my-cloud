@@ -5,9 +5,10 @@ import { useGridColumns } from "@/hooks/useGridColumns";
 import { type ScrollParams } from "@/types";
 import { Spinner } from "../ui/spinner";
 import MediaAssetCard from "./media-asset-card";
+import { cn } from "cn";
 
 const params: ScrollParams = {
-    order: "DESC",
+    order: "ASC",
     size: 30,
 };
 
@@ -20,7 +21,7 @@ const formatter = new Intl.DateTimeFormat("en-US", {
 const toLabel = (takenAt: string) =>
     formatter.format(new Date(`${takenAt.substring(0, 7)}-01T00:00:00Z`));
 
-export default function HomeGallery() {
+export default function HomeGallery({selectedItems, isSelectionMode, toggle}: {selectedItems:Set<string>, isSelectionMode: boolean, toggle: (id:string) => void}) {
     const parentRef = useRef<HTMLDivElement>(null);
     const { ref, columns } = useGridColumns();
     const { data, hasNextPage, fetchNextPage, isFetchingNextPage, status, error } = useInfiniteMediaAssets(params);
@@ -44,7 +45,7 @@ export default function HomeGallery() {
         }
     }, [lastIndex, rowCount, hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-    if (status === "pending") return <Spinner />;
+    if (status === "pending") return <div className="w-full h-screen flex justify-center items-center"><Spinner /></div>
     if (status === "error") return <p>{error.message}</p>;
 
     const firstVisibleRow = virtualizer.range?.startIndex ?? 0;
@@ -52,9 +53,9 @@ export default function HomeGallery() {
     const currentLabel = firstVisibleItem ? toLabel(firstVisibleItem.takenAt) : "";
 
     return (
-        <div ref={ref} className="w-full px-1">
-            <div ref={parentRef} className="h-screen overflow-auto">
-                <div className="sticky top-0 z-10 h-10 bg-background/90 px-1 py-2 font-medium backdrop-blur">
+        <div ref={ref} className="w-full h-full px-1">
+            <div ref={parentRef} className="h-full overflow-auto">
+                <div className={cn("sticky z-10 h-10 bg-background/90 px-1 py-2 font-medium backdrop-blur top-0")}>
                     {currentLabel}
                 </div>
                 <div style={{ height: virtualizer.getTotalSize(), width: "100%", position: "relative" }}>
@@ -71,7 +72,7 @@ export default function HomeGallery() {
                                 style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
                             >
                                 {items.slice(vr.index * columns, (vr.index + 1) * columns).map((ma) => (
-                                    <MediaAssetCard key={ma.id} ma={ma} />
+                                    <MediaAssetCard isSelected={selectedItems.has(ma.id)} isSelectionMode={isSelectionMode} toggleSelected={toggle} key={ma.id} ma={ma} />
                                 ))}
                             </div>
                         </div>

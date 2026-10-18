@@ -1,13 +1,46 @@
 import UploadButton from "@/components/buttons/uploadButton";
 import Header from "@/components/header/header";
 import HomeGallery from "@/components/media-asset/HomeGallery";
+import SelectionBar from "@/components/selection-bar";
+import { useDeleteMediaAsset } from "@/hooks/mediaAsset";
+import { useInfiniteMediaAssets } from "@/hooks/mediaAsset/useInfiniteMediaAssets";
+import type { ScrollParams } from "@/types";
+import { useState } from "react";
 
+const params: ScrollParams = {
+	order: "ASC",
+	size: 30,
+};
 export function HomePage() {
+	const [selected, setSelected] = useState<Set<string>>(new Set());
+	const toggle = (id: string) => setSelected((prev) => {
+		const next = new Set(prev);
+		if (next.has(id)) next.delete(id);
+		else next.add(id);
+		return next;
+	});
+	const { data } = useInfiniteMediaAssets(params);
+	const allIds = data?.pages.flatMap((p) => p.items.map((i) => i.id)) ?? [];
+
+	const toggleAll = () =>
+		setSelected(selected.size === allIds.length ? new Set() : new Set(allIds));
+
+	const { deleteAsset } = useDeleteMediaAsset();
+	const isSelectionMode = selected.size > 0;
 	return (
-		<div className="w-full min-h-screen">
+		<div className="flex h-screen w-full flex-col overflow-hidden">
 			<Header />
-			<main>
-				<HomeGallery/>
+			<main className="flex min-h-0 flex-1 flex-col">
+				<SelectionBar
+					count={selected.size}
+					total={allIds.length}
+					onToggleAll={toggleAll}
+					onDelete={() => {
+						selected.forEach((id) => deleteAsset(id));
+						setSelected(new Set());
+					}}
+				/>
+				<HomeGallery isSelectionMode={isSelectionMode} toggle={toggle} selectedItems={selected} />
 			</main>
 			<UploadButton className="fixed right-5 bottom-10 h-18 w-18 rounded-2xl" />
 		</div>

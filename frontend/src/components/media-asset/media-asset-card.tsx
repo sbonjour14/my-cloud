@@ -1,69 +1,70 @@
 import type { MediaAssetSummaryResponse } from "@/types";
 import { Card, CardContent } from "@/components/ui/card";
-import { Image as ImageIcon, TrashIcon, Video } from "lucide-react";
-import { Button } from "../ui/button";
-import { useDeleteMediaAsset } from "@/hooks/mediaAsset";
-import axios from "axios";
-import type { BaseUIEvent } from "@base-ui/react/types";
+import { Image as ImageIcon, Video } from "lucide-react";
 import { useState } from "react";
+import { useLongPress } from "@/hooks/useLongPress";
+import { cn } from "cn";
+import { Checkbox } from "../ui/checkbox";
+import {AnimatePresence, motion} from "motion/react"
+import { Skeleton } from "../ui/skeleton";
 
-export default function MediaAssetCard({ ma }: { ma: MediaAssetSummaryResponse }) {
+export default function MediaAssetCard({ ma, isSelectionMode, isSelected, toggleSelected }: { ma: MediaAssetSummaryResponse, isSelectionMode: boolean, isSelected: boolean, toggleSelected: (id:string) => void }) {
     const TypeIcon = ma.type === "VIDEO" ? Video : ImageIcon;
 
-    const [isDisable, setIsDisable] = useState<boolean>(false);
-    const { deleteAsset } = useDeleteMediaAsset();
+    const [loaded, setLoaded] = useState(false);
 
     const getThumbnailUrl = () => {
         return import.meta.env.VITE_API_URL + '/media/' + ma.id + '/thumbnail';
     }
 
-    const handleClick = (event: BaseUIEvent<React.MouseEvent<HTMLButtonElement, MouseEvent>>) => {
-        setIsDisable(true);
-        event.stopPropagation();
-        try {
-            deleteAsset(ma.id);
-        } catch (e) {
-            if (axios.isAxiosError(e))
-                alert(e.message);
-            else
-                alert("An error occured while deleting file")
-        } finally {
-            setIsDisable(false);
-        }
-    }
+    const longPress = useLongPress({
+        onLongPress: () => toggleSelected(ma.id),
+        onClick: () => {},
+        delay: 300
+    });
+
 
     return (
-            <Card className="group w-full min-w-0 cursor-pointer gap-0 p-0! rounded-none" >
+            <Card {...longPress} className="group w-full min-w-0 cursor-pointer gap-0 p-0! rounded-none select-none [-webkit-touch-callout:none]" >
                 <CardContent className="p-0! ring-0! border-0!">
 
-                    <div className="aspect-square w-full overflow-hidden bg-background relative">
+                    <div className="aspect-square w-full overflow-hidden bg-card relative">
                         <div className="flex items-start gap-2.5 px-1 py-1.5 sm:h-16 sm:py-2 bg-transparent absolute top-0 left-0 z-30">
-                            <TypeIcon className="size-5 shrink-0 text-destructive" />
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                className="-mr-1 -mt-1 size-7 shrink-0 rounded-full"
-                                onClick={(e) => handleClick(e)}
-                                disabled={isDisable}
-                            >
-                                <TrashIcon className="size-4" />
-                            </Button>
+                        <AnimatePresence>
+
+                            {isSelectionMode &&
+                                <motion.div
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    exit={{ opacity: 0}}
+                                    transition={{ duration: 0.3 }}
+                                >
+                                    <Checkbox checked={isSelected} onCheckedChange={() => toggleSelected(ma.id)} />
+
+                                </motion.div>
+                            }
+                        </AnimatePresence>
                         </div>
-                        {ma.hasThumbnail ? (
-                        <img
-                            src={getThumbnailUrl()}
-                            alt="image"
-                            decoding="async"
-                            className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
-                        />
-                        ) : (
-                            <div className="flex size-full items-center justify-center">
-                                <TypeIcon
-                                    className="size-1/4 text-muted-foreground/40"
-                                    strokeWidth={1.25}
-                                />
-                            </div>
-                        )}
+                    {ma.hasThumbnail ? (
+                        <>
+                            {!loaded && <Skeleton className="absolute inset-0 size-full rounded-none" />}
+                            <img
+                                src={getThumbnailUrl()}
+                                alt=""
+                                decoding="async"
+                                onLoad={() => setLoaded(true)}
+                                className={cn(
+                                    "size-full object-cover transition duration-300",
+                                    loaded ? "opacity-100" : "opacity-0",
+                                    isSelectionMode ? "rounded scale-90 group-hover:scale-90" : "group-hover:scale-105"
+                                )}
+                            />
+                        </>
+                    ) : (
+                        <div className="flex size-full items-center justify-center">
+                            <TypeIcon className="size-1/4 text-muted-foreground/40" strokeWidth={1.25} />
+                        </div>
+                    )}
                     </div>
                 </CardContent>
             </Card>
