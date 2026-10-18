@@ -7,7 +7,7 @@ export default function Header() {
 
     if(isLoading || !user) return null;
     return (
-        <div className=" sticky top-0 flex flex-row justify-between items-center h-16 sm:h-20 w-full px-4 border-b border-border mb-5">
+        <div className=" sticky top-0 flex flex-row justify-between items-center h-16 sm:h-20 w-full px-4 border-b border-border">
             <NavDrawer className="h-screen" user={user}/>
             <p>HOME</p>
             {/* hamburger menu */}
