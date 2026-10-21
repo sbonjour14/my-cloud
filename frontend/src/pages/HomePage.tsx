@@ -5,7 +5,8 @@ import SelectionBar from "@/components/selection-bar";
 import { useDeleteMediaAsset } from "@/hooks/mediaAsset";
 import { useInfiniteMediaAssets } from "@/hooks/mediaAsset/useInfiniteMediaAssets";
 import type { ScrollParams } from "@/types";
-import { useState } from "react";
+import { AnimatePresence } from "motion/react";
+import { useEffect, useState } from "react";
 
 const params: ScrollParams = {
 	order: "ASC",
@@ -13,6 +14,7 @@ const params: ScrollParams = {
 };
 export function HomePage() {
 	const [selected, setSelected] = useState<Set<string>>(new Set());
+	const [isSelectionMode, setIsSelectonMode] = useState<boolean>(false);
 	const toggle = (id: string) => setSelected((prev) => {
 		const next = new Set(prev);
 		if (next.has(id)) next.delete(id);
@@ -25,21 +27,37 @@ export function HomePage() {
 	const toggleAll = () =>
 		setSelected(selected.size === allIds.length ? new Set() : new Set(allIds));
 
+	const unselectAll = () => setSelected(new Set())
+
 	const { deleteAsset } = useDeleteMediaAsset();
-	const isSelectionMode = selected.size > 0;
+
+	useEffect(() => {
+		if (selected.size > 0)
+			setIsSelectonMode(true);
+
+	}, [selected])
+
+	const onClose = () => {
+		unselectAll();
+		setIsSelectonMode(false);
+	}
+
 	return (
 		<div className="flex h-screen w-full flex-col overflow-hidden">
 			<Header />
 			<main className="flex min-h-0 flex-1 flex-col">
-				<SelectionBar
-					count={selected.size}
-					total={allIds.length}
-					onToggleAll={toggleAll}
-					onDelete={() => {
-						selected.forEach((id) => deleteAsset(id));
-						setSelected(new Set());
-					}}
-				/>
+				<AnimatePresence>
+					{isSelectionMode && <SelectionBar
+						count={selected.size}
+						total={allIds.length}
+						onToggleAll={toggleAll}
+						onDelete={() => {
+							selected.forEach((id) => deleteAsset(id));
+							setSelected(new Set());
+						}}
+						onClose={onClose}
+					/>}
+				</AnimatePresence>
 				<HomeGallery isSelectionMode={isSelectionMode} toggle={toggle} selectedItems={selected} />
 			</main>
 			<UploadButton className="fixed right-5 bottom-10 h-18 w-18 rounded-2xl" />
