@@ -19,7 +19,7 @@ export default function MediaAssetCard({ ma, isSelectionMode, isSelected, toggle
 
     const longPress = useLongPress({
         onLongPress: () => toggleSelected(ma.id),
-        onClick: () => {},
+        onClick: (e) => {e.stopPropagation(); if(isSelectionMode) toggleSelected(ma.id)},
         delay: 300
     });
 

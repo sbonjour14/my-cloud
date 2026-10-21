@@ -24,6 +24,7 @@ const toLabel = (takenAt: string) =>
 export default function HomeGallery({selectedItems, isSelectionMode, toggle}: {selectedItems:Set<string>, isSelectionMode: boolean, toggle: (id:string) => void}) {
     const parentRef = useRef<HTMLDivElement>(null);
     const { ref, columns } = useGridColumns();
+    
     const { data, hasNextPage, fetchNextPage, isFetchingNextPage, status, error } = useInfiniteMediaAssets(params);
 
     const items = useMemo(() => data?.pages.flatMap((page) => page.items) ?? [], [data]);
