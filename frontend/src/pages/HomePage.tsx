@@ -60,7 +60,8 @@ export function HomePage() {
 				</AnimatePresence>
 				<HomeGallery isSelectionMode={isSelectionMode} toggle={toggle} selectedItems={selected} />
 			</main>
-			<UploadButton className="fixed right-5 bottom-10 h-18 w-18 rounded-2xl" />
+		<UploadButton className="fixed right-5 bottom-10" />
 		</div>
+
 	);
 }
