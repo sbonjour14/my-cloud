@@ -40,6 +40,11 @@ public class Album {
     @JoinColumn(name = "owner_id", nullable = false)
     private User owner;
 
+    @Builder.Default
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "parent_id", nullable = true)
+    private Album parent = null;
+
     @Column(nullable = false)
     private String name;
 

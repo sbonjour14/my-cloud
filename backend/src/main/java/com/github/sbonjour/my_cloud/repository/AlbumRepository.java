@@ -1,5 +1,6 @@
 package com.github.sbonjour.my_cloud.repository;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -7,5 +8,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import com.github.sbonjour.my_cloud.entity.Album;
 
 public interface AlbumRepository extends JpaRepository<Album, UUID> {
-    
+    List<Album> findByOwnerAndParentIsNull();
 }
