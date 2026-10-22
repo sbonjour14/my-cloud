@@ -3,21 +3,23 @@ import { FolderPlusIcon, ImagesIcon, PlusIcon } from "lucide-react";
 import { useUpload } from "@/provider/upload";
 import { Button } from "../ui/button";
 import { cn } from "cn";
+import { CreateAlbumDialog } from "../dialogs/create-album-dialog";
 
 export default function UploadButton({ className }: { className?: string }) {
     const { upload } = useUpload();
     const [open, setOpen] = useState(false);
+    const [openDialog, setOpenDialog] = useState(false);
     const wrapperRef = useRef<HTMLDivElement>(null);
     const inputref = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
-        if (!open) return;
+        if (!open || openDialog) return;
         const onPointerDown = (e: PointerEvent) => {
             if (!wrapperRef.current?.contains(e.target as Node)) setOpen(false);
         };
         document.addEventListener("pointerdown", onPointerDown);
         return () => document.removeEventListener("pointerdown", onPointerDown);
-    }, [open]);
+    }, [open, openDialog]);
 
     const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const files = event.target.files;
@@ -31,9 +33,10 @@ export default function UploadButton({ className }: { className?: string }) {
         setOpen(false);
     };
 
-    const handleFileClick = () => inputref.current?.click();
-
-    const handleAlbumClick = () => { };
+    const handleFileClick = (e:React.MouseEvent) => {
+        e.preventDefault();
+        inputref.current?.click();
+    }
 
     const itemClass = () =>
         cn(
@@ -65,8 +68,8 @@ export default function UploadButton({ className }: { className?: string }) {
                     <Button
                         variant="default"
                         tabIndex={open ? 0 : -1}
-                        onClick={handleAlbumClick}
                         className="size-12 rounded-2xl shadow-lg shadow-primary/30 transition-transform hover:scale-110 active:scale-95"
+                        onClick={() => setOpenDialog(true)}
                     >
                         <FolderPlusIcon className="size-5!" />
                     </Button>
@@ -102,6 +105,7 @@ export default function UploadButton({ className }: { className?: string }) {
                     />
                 </Button>
             </div>
+            <CreateAlbumDialog open={openDialog} onOpenChange={setOpenDialog}/>
         </>
     );
 }
