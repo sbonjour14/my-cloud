@@ -18,11 +18,11 @@ import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.ScrollPosition;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Window;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.github.sbonjour.my_cloud.FileType;
 import com.github.sbonjour.my_cloud.MediaAssetWindow;
 import com.github.sbonjour.my_cloud.config.RabbitMQConfig;
 import com.github.sbonjour.my_cloud.entity.MediaAsset;
@@ -31,7 +31,9 @@ import com.github.sbonjour.my_cloud.entity.User;
 import com.github.sbonjour.my_cloud.exception.ConflictException;
 import com.github.sbonjour.my_cloud.exception.InternalServerErrorException;
 import com.github.sbonjour.my_cloud.exception.NotFoundException;
+import com.github.sbonjour.my_cloud.filter.MediaAssetFilter;
 import com.github.sbonjour.my_cloud.repository.MediaAssetRepository;
+import com.github.sbonjour.my_cloud.specification.MediaAssetSpecs;
 
 import lombok.RequiredArgsConstructor;
 
@@ -227,17 +229,21 @@ public class MediaAssetService {
     }
 
 
-    public MediaAssetWindow getScroll(User user, String cursor, int size, boolean asc, FileType fileType) {
+    public MediaAssetWindow getScroll(String cursor, int size, boolean asc, MediaAssetFilter filter) {
         Sort sort = asc
-                ? Sort.by("takenAt", "id").ascending()
-                : Sort.by("takenAt", "id").descending();
+            ? Sort.by("takenAt", "id").ascending()
+            : Sort.by("takenAt", "id").descending();
 
         ScrollPosition position = decodeCursor(cursor);
         Limit limit = Limit.of(Math.min(size, 100));
-        
-        Window<MediaAsset> window = (fileType == null) 
-            ? mediaAssetRepository.findByOwner(user, position, limit, sort)
-            : mediaAssetRepository.findByOwnerAndFileType(user, fileType, position, limit, sort);
+
+        Specification<MediaAsset> specs = MediaAssetSpecs.fromFilter(filter);
+
+        Window<MediaAsset> window = mediaAssetRepository.findBy(specs, q -> q
+            .sortBy(sort)
+            .limit(limit.max())
+            .scroll(position)
+        );
 
         String next = (window.hasNext() && !window.isEmpty()) 
             ? encodeCursor( (KeysetScrollPosition) window.positionAt(window.size() - 1))

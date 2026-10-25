@@ -24,6 +24,7 @@ import com.github.sbonjour.my_cloud.dto.MediaAssetDetailResponse;
 import com.github.sbonjour.my_cloud.dto.MediaAssetSummaryResponse;
 import com.github.sbonjour.my_cloud.entity.MediaAsset;
 import com.github.sbonjour.my_cloud.entity.User;
+import com.github.sbonjour.my_cloud.filter.MediaAssetFilter;
 import com.github.sbonjour.my_cloud.service.MediaAssetService;
 
 import lombok.RequiredArgsConstructor;
@@ -165,9 +166,9 @@ public class MediaAssetController {
             @RequestParam(required = false) String cursor, @RequestParam(defaultValue = "20") int size,
             @RequestParam(defaultValue = "DESC") OrderValues order, @RequestParam (required = false) FileType type) {
         
-        MediaAssetWindow window = mediaAssetService.getScroll(user, cursor, size, order.equals(OrderValues.ASC), type);
+        MediaAssetWindow window2 = mediaAssetService.getScroll(cursor, size, order.equals(OrderValues.ASC), new MediaAssetFilter(user, type, null));
 
-        return ResponseEntity.ok(MediaAssetWindowResponse.from(window));
+        return ResponseEntity.ok(MediaAssetWindowResponse.from(window2));
     }
 
     private record MediaAssetWindowResponse(List<MediaAssetSummaryResponse> items, String nextCursor) {
