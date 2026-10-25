@@ -14,5 +14,7 @@ public interface AlbumRepository extends JpaRepository<Album, UUID> {
 
     boolean existsByIdAndOwner(UUID albumId, User owner);
 
+    boolean existsByName(String name);
+
     Optional<Album> findByIdAndOwner(UUID albumId, User owner);
 }

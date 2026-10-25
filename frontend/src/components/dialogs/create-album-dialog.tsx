@@ -8,26 +8,47 @@ import { Field, FieldError } from "../ui/field"
 import { Input } from "../ui/input"
 import { Button } from "../ui/button"
 import { useForm } from "react-hook-form"
+import { Spinner } from "../ui/spinner"
+import { useCreateAlbum } from "@/hooks/album/useCreateAlbum"
+import axios from "axios"
 
 
 
 export function CreateAlbumDialog({open, onOpenChange ,className} : {open: boolean, onOpenChange:(open:boolean) => void,className?: string}) {
-
     const {register, handleSubmit, setError, reset ,clearErrors, formState: {errors}} = useForm({
         defaultValues: {"name": "Untitled-Album"}
     });
     
-    const onSubmit = (data: {name?:string}) => {
-        if(!data.name || data.name === "") {
-            setError("name", {message: "Can not be empty"});
-        }
-        console.log(data.name);
-        
-    }
+    const {mutateAsync: createAlbum, isPending:loading} = useCreateAlbum();
+    
     const openChange = (o:boolean) => {
         if(!o)
             reset();
         onOpenChange(o);
+    }
+
+    const onSubmit = async (data: {name?:string}) => {
+        if(!data.name || data.name === "") {
+            setError("name", {message: "Can not be empty"});
+        }
+        try {
+            await createAlbum({ name: data.name! })
+            openChange(false);
+        } catch (error){
+            if (axios.isAxiosError(error)) {
+                const status = error.response?.status;
+                const msg = error.response?.data?.message;
+
+                if (status === 409) {
+                    setError("name", {message: "An album with this name already exists"});
+                } else {
+                    setError("name", {message: msg?? "An error occured while creating the album"});
+                }
+            } else {
+                setError("name", {message: "Unexpected Error"});
+            }
+        }
+        
     }
 
     return (
@@ -57,9 +78,8 @@ export function CreateAlbumDialog({open, onOpenChange ,className} : {open: boole
                             >
                                 Cancel
                             </Button>
-                            <Button
-                                type="submit"
-                            >
+                            <Button type="submit" disabled={loading}>
+                                {loading && <Spinner />}
                                 Create
                             </Button>
                         </div>

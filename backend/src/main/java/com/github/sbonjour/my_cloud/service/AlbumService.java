@@ -9,6 +9,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.github.sbonjour.my_cloud.entity.Album;
 import com.github.sbonjour.my_cloud.entity.User;
+import com.github.sbonjour.my_cloud.exception.ConflictException;
 import com.github.sbonjour.my_cloud.exception.NotFoundException;
 import com.github.sbonjour.my_cloud.repository.AlbumRepository;
 
@@ -34,6 +35,9 @@ public class AlbumService {
 
     public Album createAlbum(String name, UUID parentId, User owner) {
         Album parent = getAlbum(parentId, owner);
+
+        if(repository.existsByName(name))
+            throw new ConflictException("Album with this name already exists");
 
 
         Album album = Album.builder()

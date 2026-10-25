@@ -11,6 +11,6 @@ public record AlbumSummaryResponse(
         String name,
         UUID parentId) {
     public static AlbumSummaryResponse from(Album album) {
-        return new AlbumSummaryResponse(album.getId(), album.getCreatedAt(), album.getName(), album.getParent().getId());
+        return new AlbumSummaryResponse(album.getId(), album.getCreatedAt(), album.getName(), album.getParent() == null ? null : album.getParent().getId());
     }
 }

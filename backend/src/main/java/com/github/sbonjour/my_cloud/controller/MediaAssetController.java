@@ -164,9 +164,9 @@ public class MediaAssetController {
     @GetMapping("/mediaAssetsList")
     public ResponseEntity<MediaAssetWindowResponse> getMediaAssetsList(@AuthenticationPrincipal User user,
             @RequestParam(required = false) String cursor, @RequestParam(defaultValue = "20") int size,
-            @RequestParam(defaultValue = "DESC") OrderValues order, @RequestParam (required = false) FileType type) {
+            @RequestParam(defaultValue = "DESC") OrderValues order, @RequestParam (required = false) FileType type, @RequestParam (required = false) UUID albumId) {
         
-        MediaAssetWindow window2 = mediaAssetService.getScroll(cursor, size, order.equals(OrderValues.ASC), new MediaAssetFilter(user, type, null));
+        MediaAssetWindow window2 = mediaAssetService.getScroll(cursor, size, order.equals(OrderValues.ASC), new MediaAssetFilter(user, type, albumId));
 
         return ResponseEntity.ok(MediaAssetWindowResponse.from(window2));
     }
