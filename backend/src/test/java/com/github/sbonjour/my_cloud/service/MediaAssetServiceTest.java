@@ -266,7 +266,7 @@ public class MediaAssetServiceTest {
                     .isInstanceOf(NotFoundException.class)
                     .hasMessage("Media asset not found");
 
-            verify(mediaAssetRepository, never()).delete(any());
+            verify(mediaAssetRepository, never()).delete(any(MediaAsset.class));
         }
 
         @Test
@@ -283,7 +283,7 @@ public class MediaAssetServiceTest {
                     .isInstanceOf(AccessDeniedException.class)
                     .hasMessage("You don't have access to this media asset");
 
-            verify(mediaAssetRepository, never()).delete(any());
+            verify(mediaAssetRepository, never()).delete(any(MediaAsset.class));
         }
 
         @Test
