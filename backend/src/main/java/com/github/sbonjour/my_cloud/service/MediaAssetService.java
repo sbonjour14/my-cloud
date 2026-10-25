@@ -45,6 +45,7 @@ public class MediaAssetService {
     private final StoredFileService storedFileService;
     private final RabbitTemplate rabbitTemplate;
     private final FileService fileService;
+    private final AlbumService albumService;
 
     @Value("${file.storage.path:/app/uploads}")
     private String uploadPath;
@@ -230,6 +231,9 @@ public class MediaAssetService {
 
 
     public MediaAssetWindow getScroll(String cursor, int size, boolean asc, MediaAssetFilter filter) {
+
+        albumService.checkAlbumValid(filter.albumId(), filter.owner());
+
         Sort sort = asc
             ? Sort.by("takenAt", "id").ascending()
             : Sort.by("takenAt", "id").descending();
