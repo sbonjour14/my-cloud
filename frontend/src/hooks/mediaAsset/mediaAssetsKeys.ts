@@ -8,9 +8,9 @@ export const mediaAssetsKeys = {
     videos: ["uploads", "VIDEO"] as const,
     pageVideo: (page: number) => ["uploads", "VIDEO" , page] as const,
     count: ["uploads", "all","count"] as const,
-    page: (cursor?: string, type ?:FileType) => 
+    page: (albumId?: string, cursor?: string, type ?:FileType) => 
         type == undefined 
-            ? ["uploads", "all", cursor] as const
-            : ["uploads", type, cursor] as const,
+            ? ["uploads", "all", albumId ,cursor] as const
+            : ["uploads", type, albumId, cursor] as const,
     
 }

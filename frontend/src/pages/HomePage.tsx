@@ -1,53 +1,39 @@
 import UploadButton from "@/components/buttons/uploadButton";
+import { Gallery } from "@/components/gallery";
 import Header from "@/components/header/header";
-import HomeGallery from "@/components/media-asset/HomeGallery";
-import SelectionBar from "@/components/selection-bar";
-import { useDeleteMediaAsset } from "@/hooks/mediaAsset";
-import { useInfiniteMediaAssets } from "@/hooks/mediaAsset/useInfiniteMediaAssets";
-import type { ScrollParams } from "@/types";
-import { AnimatePresence } from "motion/react";
-import { useEffect, useState } from "react";
+import type { AlbumCrumb } from "@/types";
+import { useState } from "react";
 
-const params: ScrollParams = {
-	order: "ASC",
-	size: 30,
-};
 export function HomePage() {
-	const [selected, setSelected] = useState<Set<string>>(new Set());
-	const [isSelectionMode, setIsSelectonMode] = useState<boolean>(false);
-	const toggle = (id: string) => setSelected((prev) => {
-		const next = new Set(prev);
-		if (next.has(id)) next.delete(id);
-		else next.add(id);
-		return next;
-	});
-	const { data } = useInfiniteMediaAssets(params);
-	const allIds = data?.pages.flatMap((p) => p.items.map((i) => i.id)) ?? [];
+	// Parent
+	const [path, setPath] = useState<AlbumCrumb[]>([]);
 
-	const toggleAll = () =>
-		setSelected(selected.size === allIds.length ? new Set() : new Set(allIds));
+	// dérivé : plus de state séparé
+	const currentAlbum = path.at(-1)?.id;
 
-	const unselectAll = () => setSelected(new Set())
+	// ouvrir un sous-album (on empile)
+	const openAlbum = (album: AlbumCrumb) =>
+		setPath((prev) => [...prev, album]);
 
-	const { deleteAsset } = useDeleteMediaAsset();
+	// cliquer sur un item du breadcrumb (on tronque jusqu'à lui)
+	const goToIndex = (index: number) =>
+		setPath((prev) => prev.slice(0, index + 1));
 
-
-	useEffect(() => {
-		if (selected.size > 0)
-			setIsSelectonMode(true);
-
-	}, [selected])
-
-	const onClose = () => {
-		unselectAll();
-		setIsSelectonMode(false);
-	}
+	// retour à la racine
+	const goToRoot = () => setPath([]);
 
 	return (
 		<div className="flex h-screen w-full flex-col overflow-hidden">
 			<Header />
 			<main className="flex min-h-0 flex-1 flex-col">
-				<AnimatePresence>
+				<Gallery
+					currentAlbum={currentAlbum}
+					path={path}
+					onOpenAlbum={openAlbum}
+					onNavigate={goToIndex}
+					onRoot={goToRoot}
+				/>
+				{/* <AnimatePresence>
 					{isSelectionMode && <SelectionBar
 						count={selected.size}
 						total={allIds.length}
@@ -60,9 +46,9 @@ export function HomePage() {
 						onClose={onClose}
 					/>}
 				</AnimatePresence>
-				<HomeGallery isSelectionMode={isSelectionMode} toggle={toggle} selectedItems={selected} />
+				<HomeGallery isSelectionMode={isSelectionMode} toggle={toggle} selectedItems={selected} /> */}
 			</main>
-		<UploadButton className="fixed right-5 bottom-10" />
+		<UploadButton albumId={currentAlbum} className="fixed right-5 bottom-10" />
 		</div>
 
 	);

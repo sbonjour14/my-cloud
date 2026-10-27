@@ -80,7 +80,7 @@ export function UploadProvider({ children }: { children: ReactNode }) {
         uploadedSizes.current.set(id, size);
     }
 
-    async function init(file: File, abortController: AbortController) {
+    async function init(file: File, abortController: AbortController, parentId?:string) {
         const newItem: UploadSession = {
             id: crypto.randomUUID(),
             name: file.name,
@@ -88,13 +88,14 @@ export function UploadProvider({ children }: { children: ReactNode }) {
             totalSize: file.size,
             uploadedSize: 0,
             abortController: abortController,
-            type: getFileType(file)
+            type: getFileType(file),
+            parentId: parentId
         };
         // add new upload item to list for ui
         uploadedSizes.current.set(newItem.id, 0);
         setUploads(prev => [...prev, newItem]);
         try {
-            const data = await uploadSessionInit(file);
+            const data = await uploadSessionInit(file, parentId);
 
             if (data.fileAlreadyExists) {
                 setUploads(prev => prev.map(item => {
@@ -133,12 +134,12 @@ export function UploadProvider({ children }: { children: ReactNode }) {
         }
     }
     const mutationInit = useMutation({
-        mutationFn: (file: File) => {
-            return init(file, new AbortController());
+        mutationFn: ({file, parentId}:{file: File, parentId?:string}) => {
+            return init(file, new AbortController(), parentId);
         },
-        onSuccess: (_, file) => {
-            queryClient.invalidateQueries({ queryKey: getFileType(file) === "IMAGE" ? mediaAssetsKeys.images : mediaAssetsKeys.videos});
+        onSuccess: (_, {file, parentId}) => {
             queryClient.invalidateQueries({ queryKey: mediaAssetsKeys.all});
+            queryClient.invalidateQueries( {queryKey: mediaAssetsKeys.page(parentId, undefined, getFileType(file))})
         },
     });
 
@@ -183,8 +184,8 @@ export function UploadProvider({ children }: { children: ReactNode }) {
     return (
         <UploadContext.Provider
             value={{
-                upload: (file: File) => {
-                    mutationInit.mutate(file)
+                upload: (file: File, parentId?:string) => {
+                    mutationInit.mutate({file, parentId});
                 },
                 pause: (item: UploadSession) => {
                     setUploads(prev => prev.map(i => {

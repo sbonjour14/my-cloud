@@ -8,9 +8,10 @@ export async function getStorageUsed() : Promise<number> {
 	return response;
 }
 
-export async function uploadFile(file: File): Promise<MediaAssetDetailResponse> {
+export async function uploadFile(file: File, parentId?:string): Promise<MediaAssetDetailResponse> {
 	const formData = new FormData()
 	formData.append("file", file)
+	if(parentId) formData.append("parrentId", parentId)
 
 	const {data: response} = await api.post("/mediaAssets", formData, {
 		headers: { "Content-Type": "multipart/form-data" },
@@ -45,6 +46,8 @@ export async function getCount() : Promise<number> {
 
 
 export async function getScroll(p: ScrollParams) : Promise<Scroll<MediaAssetSummaryResponse>> {
+	console.log("api call: ");
+	console.table(p);
 	const {data} = await api.get<Scroll<MediaAssetDetailResponse>>("/mediaAssetsList", {params: p});
 	return data;
 

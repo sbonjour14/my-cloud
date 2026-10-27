@@ -4,6 +4,7 @@ import { createContext, useContext } from "react";
 export type UploadSession = {
     id: string;
     uploadId?: string,
+    parentId?: string;
     name: string;
     status: UploadSessionStatus | "CANCELED" | "LOADING";
     uploadedSize: number;
@@ -12,7 +13,7 @@ export type UploadSession = {
     type: "IMAGE" | "VIDEO"
 }
 export const UploadContext = createContext<{
-    upload: (file: File) => void;
+    upload: (file: File, parentId?:string) => void;
     pause: (item: UploadSession) => void;
     cancel: (item: UploadSession) => void;
     resume: (item: UploadSession) => void;

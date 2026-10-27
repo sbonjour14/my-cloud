@@ -6,7 +6,7 @@ import type { ScrollParams } from "@/types";
 
 export function useInfiniteMediaAssets(p: ScrollParams) {
     return  useInfiniteQuery({
-        queryKey: mediaAssetsKeys.page(p.cursor),
+        queryKey: mediaAssetsKeys.page(p.albumId, p.cursor),
         queryFn: ({pageParam}) => getScroll(pageParam),
         initialPageParam: p,
         getNextPageParam: (lastPage, _, lastPageParam) => 

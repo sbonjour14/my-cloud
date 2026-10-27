@@ -5,7 +5,7 @@ import { Button } from "../ui/button";
 import { cn } from "cn";
 import { CreateAlbumDialog } from "../dialogs/create-album-dialog";
 
-export default function UploadButton({ className }: { className?: string }) {
+export default function UploadButton({albumId, className }: {albumId?:string, className?: string }) {
     const { upload } = useUpload();
     const [open, setOpen] = useState(false);
     const [openDialog, setOpenDialog] = useState(false);
@@ -26,7 +26,7 @@ export default function UploadButton({ className }: { className?: string }) {
         if (!files || files.length === 0) return;
 
         for (const file of files) {
-            upload(file);
+            upload(file, albumId);
         }
 
         event.target.value = "";
@@ -105,7 +105,7 @@ export default function UploadButton({ className }: { className?: string }) {
                     />
                 </Button>
             </div>
-            <CreateAlbumDialog open={openDialog} onOpenChange={setOpenDialog} onCreate={() => setOpen(false)}/>
+            <CreateAlbumDialog albumId={albumId} open={openDialog} onOpenChange={setOpenDialog} onCreate={() => setOpen(false)}/>
         </>
     );
 }

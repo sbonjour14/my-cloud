@@ -67,6 +67,10 @@ export type ScrollParams = {
   order: "ASC" | "DESC",
   size?:number, 
   type?: FileType,
+  albumId?: string
 }
 
 export type Scroll<T> = {items: T[], nextCursor: string | null}
+
+// types.ts
+export type AlbumCrumb = { id: string; label: string };
