@@ -9,12 +9,25 @@ import { uploadChunk } from "@/lib/http-api/upload/uploadChunks";
 import { UploadContext, type UploadSession } from "@/provider/upload";
 import { mediaAssetsKeys } from "@/hooks/mediaAsset";
 
+
 export function UploadProvider({ children }: { children: ReactNode }) {
     const queryClient = useQueryClient();
     const [uploads, setUploads] = useState<UploadSession[]>([]);
     const uploadedSizes = useRef<Map<string, number>>(new Map());
     const files = useRef<Map<string, File>>(new Map());
     const hasActiveUpload = uploads.some(item => item.status === "UPLOADING");
+
+    function invalidateAssets(type: UploadSession["type"], parentId?: string) {
+        return Promise.all([
+            queryClient.invalidateQueries({ queryKey: mediaAssetsKeys.album(type, parentId) }),
+            queryClient.invalidateQueries({ queryKey: mediaAssetsKeys.album(undefined, parentId) }),
+            queryClient.invalidateQueries({ queryKey: mediaAssetsKeys.count() }),
+        ]);
+    }
+
+    function setStatus(id: string, status: UploadSession["status"]) {
+        setUploads(prev => prev.map(i => (i.id === id ? { ...i, status } : i)));
+    }
 
     useEffect(() => {
         if (!hasActiveUpload) return;
@@ -32,21 +45,22 @@ export function UploadProvider({ children }: { children: ReactNode }) {
         return () => clearInterval(intervalId);
     }, [hasActiveUpload]);
 
-    async function uploadChunks(id: string, uploadId: string, file: File, signal: AbortSignal, ranges: ByteRange[]) {
+    // true = upload terminé, false = pause / annulation / échec
+    async function uploadChunks(
+        id: string,
+        uploadId: string,
+        file: File,
+        signal: AbortSignal,
+        ranges: ByteRange[]
+    ): Promise<boolean> {
         const size = file.size;
-        let start: number; let end: number;
         let i = 0;
 
         const notUploadedRanges = getNonUploadedRanges(ranges, size, getChunkSizeof(file));
 
-        while (!signal.aborted) {
-
-            if (i >= notUploadedRanges.length) {
-                break;
-            }
-
-            start = notUploadedRanges[i].byteStart;
-            end = notUploadedRanges[i].byteEnd;
+        while (!signal.aborted && i < notUploadedRanges.length) {
+            const start = notUploadedRanges[i].byteStart;
+            const end = notUploadedRanges[i].byteEnd;
 
             try {
                 await uploadChunk(uploadId, file, start, end, signal);
@@ -54,33 +68,30 @@ export function UploadProvider({ children }: { children: ReactNode }) {
                 const newSize: number = uploadedSizes.current.get(id)! + (end - start + 1);
                 uploadedSizes.current.set(id, newSize);
                 i++;
-
             } catch (error) {
                 if (!signal.aborted) {
-                    
-                    setUploads(prev => prev.map(item => {
-                        if (item.id === id)
-                            return {...item, status: "PAUSED"}
-                        return item
-                    }));
-                    
-                    return;
+                    setStatus(id, "PAUSED");
+                    return false;
                 }
             }
         }
+
         if (signal.aborted) {
-            return;
+            return false;
         }
+
         setUploads(prev => prev.map(item => {
-            if (item.id == id) {
+            if (item.id === id) {
                 return { ...item, uploadedSize: item.totalSize, status: "COMPLETE" };
             }
             return item;
-        }))
+        }));
         uploadedSizes.current.set(id, size);
+        files.current.delete(id); // plus besoin du fichier une fois terminé
+        return true;
     }
 
-    async function init(file: File, abortController: AbortController, parentId?:string) {
+    async function init(file: File, abortController: AbortController, parentId?: string): Promise<boolean> {
         const newItem: UploadSession = {
             id: crypto.randomUUID(),
             name: file.name,
@@ -93,23 +104,25 @@ export function UploadProvider({ children }: { children: ReactNode }) {
         };
         // add new upload item to list for ui
         uploadedSizes.current.set(newItem.id, 0);
+        // save file now so that resume still works if init fails below
+        files.current.set(newItem.id, file);
         setUploads(prev => [...prev, newItem]);
+
         try {
             const data = await uploadSessionInit(file, parentId);
 
             if (data.fileAlreadyExists) {
                 setUploads(prev => prev.map(item => {
                     if (item.id === newItem.id) {
-                        const itemm: UploadSession = {...newItem, status: "COMPLETE", uploadedSize: file.size};
+                        const itemm: UploadSession = { ...newItem, status: "COMPLETE", uploadedSize: file.size };
                         return itemm;
                     }
-                    return item
+                    return item;
                 }));
-                return;
+                files.current.delete(newItem.id);
+                return false;
             }
             const uploadId = data.url.split("/").pop()!;
-            // save file before starting upload of chunks
-            files.current.set(newItem.id, file);
 
             const uploadSession: UploadSessionResponse = await getUploadSession(uploadId);
 
@@ -121,36 +134,39 @@ export function UploadProvider({ children }: { children: ReactNode }) {
             uploadedSizes.current.set(newItem.id, uploadSession.uploadedSize);
 
             if (uploadSession.status === "UPLOADING") {
-                await uploadChunks(newItem.id, uploadId, file, abortController.signal, uploadSession.uploadedRanges)
-            } else {
-                alert("upload failed, please retry");
+                return await uploadChunks(newItem.id, uploadId, file, abortController.signal, uploadSession.uploadedRanges);
             }
-        }
-        catch (error) {
+            alert("upload failed, please retry");
+            setStatus(newItem.id, "PAUSED");
+            return false;
+        } catch (error) {
+            // quelle que soit l'erreur, l'item ne doit pas rester bloqué sur "LOADING"/"UPLOADING"
+            setStatus(newItem.id, "PAUSED");
             if (axios.isAxiosError(error)) {
                 alert("upload failed, please retry");
-                return;
             }
+            return false;
         }
     }
+
     const mutationInit = useMutation({
-        mutationFn: ({file, parentId}:{file: File, parentId?:string}) => {
+        mutationFn: ({ file, parentId }: { file: File; parentId?: string }) => {
             return init(file, new AbortController(), parentId);
         },
-        onSuccess: (_, {file, parentId}) => {
-            queryClient.invalidateQueries({ queryKey: mediaAssetsKeys.all});
-            queryClient.invalidateQueries( {queryKey: mediaAssetsKeys.page(parentId, undefined, getFileType(file))})
+        onSuccess: (done, { file, parentId }) => {
+            if (!done) return;
+            return invalidateAssets(getFileType(file), parentId);
         },
     });
 
     const mutationResume = useMutation({
-        mutationFn: async (item : UploadSession) => {
+        mutationFn: async (item: UploadSession): Promise<boolean> => {
             const file: File | undefined = files.current.get(item.id);
             if (!file) {
                 alert("can't find the file, please select it and try again");
                 item.abortController.abort();
                 files.current.delete(item.id);
-                return;
+                return false;
             }
             const ac = new AbortController();
             setUploads(prev => prev.map(i => {
@@ -159,48 +175,63 @@ export function UploadProvider({ children }: { children: ReactNode }) {
                 }
                 return i;
             }));
+
+            // nouvelle session (session expirée, ou init qui avait échoué avant d'en créer une)
+            const restart = async (): Promise<boolean> => {
+                const res = await uploadSessionInit(file, item.parentId);
+                if (res.fileAlreadyExists) {
+                    uploadedSizes.current.set(item.id, item.totalSize);
+                    setUploads(prev => prev.map(i => i.id === item.id ? { ...i, status: "COMPLETE", uploadedSize: item.totalSize } : i));
+                    files.current.delete(item.id);
+                    return false;
+                }
+                const newUploadId = res.url.split("/").pop()!;
+                uploadedSizes.current.set(item.id, 0);
+                setUploads(prev => prev.map(i => i.id === item.id ? { ...i, uploadId: newUploadId, uploadedSize: 0 } : i));
+                return await uploadChunks(item.id, newUploadId, file, ac.signal, []);
+            };
+
+            if (!item.uploadId) {
+                return await restart();
+            }
+
             try {
-                const uploadSession = await getUploadSession(item.uploadId!);
+                const uploadSession = await getUploadSession(item.uploadId);
                 uploadedSizes.current.set(item.id, uploadSession.uploadedSize);
 
-                return await uploadChunks(item.id, item.uploadId!, file, ac.signal, uploadSession.uploadedRanges);
+                return await uploadChunks(item.id, item.uploadId, file, ac.signal, uploadSession.uploadedRanges);
             } catch (error) {
-                if (axios.isAxiosError(error) && error.response?.status === 404) {
-                    const res = await uploadSessionInit(file);
-                    if(res.fileAlreadyExists) {
-                        uploadedSizes.current.set(item.id, item.totalSize)
-                        setUploads(prev => prev.map(i => i.id === item.id ? ({...i, status: "COMPLETE", uploadedSize: item.totalSize}) : i))
-                    }
-                }
+                if (!(axios.isAxiosError(error) && error.response?.status === 404)) throw error;
+                return await restart();
             }
         },
-        onSuccess: (_, item) => {
-            queryClient.invalidateQueries({ queryKey: item.type === "IMAGE" ? mediaAssetsKeys.images :  mediaAssetsKeys.videos});
-            queryClient.invalidateQueries({ queryKey: mediaAssetsKeys.all});
-        }
+        onSuccess: (done, item) => {
+            if (!done) return;
+            return invalidateAssets(item.type, item.parentId);
+        },
+        onError: (_, item) => {
+            setStatus(item.id, "PAUSED");
+        },
     });
 
 
     return (
         <UploadContext.Provider
             value={{
-                upload: (file: File, parentId?:string) => {
-                    mutationInit.mutate({file, parentId});
+                upload: (file: File, parentId?: string) => {
+                    mutationInit.mutate({ file, parentId });
                 },
                 pause: (item: UploadSession) => {
-                    setUploads(prev => prev.map(i => {
-                        if (i.id === item.id) {
-                            i.abortController.abort();
-                            return { ...i, status: "PAUSED" };
-                        }
-                        return i;
-                    })
-                    );
-
+                    // abort hors du updater (un updater doit rester pur)
+                    const current = uploads.find(i => i.id === item.id) ?? item;
+                    current.abortController.abort();
+                    setStatus(item.id, "PAUSED");
                 },
-                cancel: (item : UploadSession) => { 
-                    item.abortController.abort();
+                cancel: (item: UploadSession) => {
+                    const current = uploads.find(i => i.id === item.id) ?? item;
+                    current.abortController.abort();
                     files.current.delete(item.id);
+                    uploadedSizes.current.delete(item.id);
                     setUploads(prev => prev.filter(i => i.id !== item.id));
                 },
                 resume: (item: UploadSession) => {
@@ -208,7 +239,7 @@ export function UploadProvider({ children }: { children: ReactNode }) {
                 },
 
                 close: (id: UploadSession) => {
-                    console.log("close: ", id);
+                    id;
                 },
                 uploads: uploads,
             }}

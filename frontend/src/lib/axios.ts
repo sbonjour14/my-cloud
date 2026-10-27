@@ -7,9 +7,6 @@ export const api = axios.create({
 
 })
 
-console.log(apiUrl);
-
-
 api.interceptors.response.use(
     (res) => res,
     (error) => {

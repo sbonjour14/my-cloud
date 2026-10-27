@@ -3,7 +3,6 @@ export function formatUnit(value: number, unit: string): string {
 }
 
 export function renderStorageUsed(used: number): string {
-    console.log(used);
     const KB = 1024;
     const MB = KB * 1024;
     const GB = MB * 1024;

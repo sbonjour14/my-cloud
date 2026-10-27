@@ -4,7 +4,6 @@ import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import { HomePage } from "./pages/HomePage";
 import { NotFoundPage } from "./pages/NotFoundPage";
-import { TestPage } from "./pages/TestPage";
 import { UnauthorizedPage } from "./pages/401Page";
 
 export default function App() {
@@ -17,7 +16,6 @@ export default function App() {
       <Route element={<ProtectedRoute />}>
         <Route path="/home" element={<HomePage />} />
         <Route path="/" element={<HomePage />} />
-        <Route path="/test" element={<TestPage/>}/>
       </Route>
 
       <Route path="*" element={<NotFoundPage />} />

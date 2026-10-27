@@ -5,13 +5,12 @@ import type { ScrollParams } from "@/types";
 
 
 export function useInfiniteMediaAssets(p: ScrollParams) {
-    return  useInfiniteQuery({
-        queryKey: mediaAssetsKeys.page(p.albumId, p.cursor),
-        queryFn: ({pageParam}) => getScroll(pageParam),
-        initialPageParam: p,
-        getNextPageParam: (lastPage, _, lastPageParam) => 
-            lastPage.nextCursor ?
-            ({...lastPageParam, cursor: lastPage.nextCursor}) 
-            : undefined
-    })
+    const { albumId, type, cursor: initialCursor } = p;
+
+    return useInfiniteQuery({
+        queryKey: mediaAssetsKeys.album(type, albumId),
+        queryFn: ({ pageParam }) => getScroll({ ...p, cursor: pageParam }),
+        initialPageParam: initialCursor,
+        getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
+    });
 }

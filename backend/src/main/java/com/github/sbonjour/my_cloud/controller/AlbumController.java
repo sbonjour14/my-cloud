@@ -39,7 +39,7 @@ public class AlbumController {
     @GetMapping("/albums")
     public ResponseEntity<List<AlbumSummaryResponse>> getAlbums(@RequestParam(required = false) UUID parentId, @AuthenticationPrincipal User user) {
         List<Album> albums = service.getAlbums(parentId, user);
-        return ResponseEntity.status(HttpStatus.CREATED).body(albums.stream().map(album -> AlbumSummaryResponse.from(album)).toList());
+        return ResponseEntity.status(HttpStatus.OK).body(albums.stream().map(album -> AlbumSummaryResponse.from(album)).toList());
     }
 
 

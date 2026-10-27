@@ -4,7 +4,7 @@ import { getCount } from "@/lib/http-api/media";
 
 export function useMediaAssetsCount() {
     return useQuery({
-        queryKey: mediaAssetsKeys.count,
+        queryKey: mediaAssetsKeys.count(),
         queryFn: async () => {
             const count = await getCount();
             return count 

@@ -46,8 +46,6 @@ export async function getCount() : Promise<number> {
 
 
 export async function getScroll(p: ScrollParams) : Promise<Scroll<MediaAssetSummaryResponse>> {
-	console.log("api call: ");
-	console.table(p);
 	const {data} = await api.get<Scroll<MediaAssetDetailResponse>>("/mediaAssetsList", {params: p});
 	return data;
 

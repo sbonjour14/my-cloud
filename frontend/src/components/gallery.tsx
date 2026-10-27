@@ -48,9 +48,6 @@ export function Gallery({ currentAlbum, path, onOpenAlbum, onNavigate, onRoot }:
         albumId: currentAlbum,
     };
 
-    console.table(params);
-
-
     const parentRef = useRef<HTMLDivElement>(null);
     const { ref, columns } = useGridColumns();
 
