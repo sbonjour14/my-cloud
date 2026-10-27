@@ -3,6 +3,8 @@ package com.github.sbonjour.my_cloud.service;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -12,6 +14,7 @@ import com.github.sbonjour.my_cloud.entity.User;
 import com.github.sbonjour.my_cloud.exception.ConflictException;
 import com.github.sbonjour.my_cloud.exception.NotFoundException;
 import com.github.sbonjour.my_cloud.repository.AlbumRepository;
+import com.github.sbonjour.my_cloud.specification.AlbumSpecs;
 
 import lombok.RequiredArgsConstructor;
 
@@ -33,6 +36,14 @@ public class AlbumService {
         return repository.findByIdAndOwner(albumId, owner).orElseThrow(() -> new NotFoundException("Album not found"));
     }
 
+    public List<Album> getAlbums(UUID parentId, User owner) {
+        Specification<Album> specs = Specification.allOf(
+            AlbumSpecs.hasOwner(owner),
+            AlbumSpecs.hasParent(null)
+        );
+        return repository.findAll(specs, Sort.by(Sort.Direction.DESC, "createdAt"));
+    }
+
     public Album createAlbum(String name, UUID parentId, User owner) {
         Album parent = getAlbum(parentId, owner);
 
@@ -50,7 +61,7 @@ public class AlbumService {
     }
 
     public List<Album> getRootAlbums(User owner) {
-        return repository.findByOwnerAndParentIsNull(owner);
+        return getAlbums(null, owner);
     }
     
 }
