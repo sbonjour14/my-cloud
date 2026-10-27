@@ -14,7 +14,7 @@ import axios from "axios"
 
 
 
-export function CreateAlbumDialog({open, onOpenChange ,className} : {open: boolean, onOpenChange:(open:boolean) => void,className?: string}) {
+export function CreateAlbumDialog({open, onOpenChange, onCreate ,className} : {open: boolean, onOpenChange:(open:boolean) => void, onCreate:() => void, className?: string}) {
     const {register, handleSubmit, setError, reset ,clearErrors, formState: {errors}} = useForm({
         defaultValues: {"name": "Untitled-Album"}
     });
@@ -33,6 +33,7 @@ export function CreateAlbumDialog({open, onOpenChange ,className} : {open: boole
         }
         try {
             await createAlbum({ name: data.name! })
+            onCreate();
             openChange(false);
         } catch (error){
             if (axios.isAxiosError(error)) {

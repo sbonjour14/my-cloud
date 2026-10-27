@@ -1,4 +1,4 @@
-export const createUrl = "/albums"
+export const albumUrl = "/albums"
 
 
 export interface AlbumSummary {

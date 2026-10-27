@@ -105,7 +105,7 @@ export default function UploadButton({ className }: { className?: string }) {
                     />
                 </Button>
             </div>
-            <CreateAlbumDialog open={openDialog} onOpenChange={setOpenDialog}/>
+            <CreateAlbumDialog open={openDialog} onOpenChange={setOpenDialog} onCreate={() => setOpen(false)}/>
         </>
     );
 }

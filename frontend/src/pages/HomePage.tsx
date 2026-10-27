@@ -31,6 +31,7 @@ export function HomePage() {
 
 	const { deleteAsset } = useDeleteMediaAsset();
 
+
 	useEffect(() => {
 		if (selected.size > 0)
 			setIsSelectonMode(true);
@@ -53,7 +54,8 @@ export function HomePage() {
 						onToggleAll={toggleAll}
 						onDelete={() => {
 							selected.forEach((id) => deleteAsset(id));
-							setSelected(new Set());
+							setSelected(new Set())
+							setIsSelectonMode(false);
 						}}
 						onClose={onClose}
 					/>}

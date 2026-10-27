@@ -6,6 +6,8 @@ import { type ScrollParams } from "@/types";
 import { Spinner } from "../ui/spinner";
 import MediaAssetCard from "./media-asset-card";
 import { cn } from "cn";
+import { FolderIcon } from "lucide-react";
+import { useAlbum } from "@/hooks/album/useAlbum";
 
 const params: ScrollParams = {
     order: "ASC",
@@ -27,6 +29,7 @@ export default function HomeGallery({selectedItems, isSelectionMode, toggle}: {s
     
     const { data, hasNextPage, fetchNextPage, isFetchingNextPage, status, error } = useInfiniteMediaAssets(params);
 
+	const {data:albums} = useAlbum();
     const items = useMemo(() => data?.pages.flatMap((page) => page.items) ?? [], [data]);
     const rowCount = Math.ceil(items.length / columns);
 
@@ -55,10 +58,25 @@ export default function HomeGallery({selectedItems, isSelectionMode, toggle}: {s
 
     return (
         <div ref={ref} className="w-full h-full px-1">
+
             <div ref={parentRef} className="h-full overflow-auto">
-                <div className={cn("sticky z-10 h-10 bg-background/90 px-1 py-2 font-medium backdrop-blur top-0")}>
-                    {currentLabel}
+                {albums && albums.length > 0 && <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-3 p-4">
+                    {albums.map((a) => (
+                        <button
+                            key={a.id}
+                            type="button"
+                            className="group flex items-center gap-3 rounded-xl border bg-blue-50 px-4 py-3 text-left transition hover:bg-blue-100 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                        >
+                            <FolderIcon className="size-6 shrink-0 text-gray-600 group-hover:text-blue-600" />
+                            <span className="min-w-0 flex-1 truncate text-sm font-medium">{a.name}</span>
+                        </button>
+                    ))}
                 </div>
+                }
+                {items.length > 0 &&
+                    <div className={cn("sticky z-10 h-10 bg-background/90 px-1 py-2 font-medium backdrop-blur top-0")}>
+                        {currentLabel}
+                    </div>}
                 <div style={{ height: virtualizer.getTotalSize(), width: "100%", position: "relative" }}>
                     {virtualItems.map((vr) => (
                         <div
