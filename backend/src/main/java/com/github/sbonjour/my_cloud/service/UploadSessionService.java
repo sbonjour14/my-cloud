@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.github.sbonjour.my_cloud.FileType;
@@ -59,7 +60,7 @@ public class UploadSessionService {
     }
 
     public InitUploadResult init(String filename, MediaType mediaType, FileType fileType, long totalSize,
-            String checksum, User user) {
+            String checksum, User user, UUID parentId) {
         UploadSession us = findByChecksumAndUser(checksum, user);
         if (us != null)
             return InitUploadResult.from(us);
@@ -71,7 +72,7 @@ public class UploadSessionService {
             if (ma != null)
                 return InitUploadResult.from(ma);
 
-            ma = mediaAssetService.createMediaAsset(user, filename, sf);
+            ma = mediaAssetService.createMediaAsset(user, filename, sf, parentId);
             return InitUploadResult.from(ma);
         }
 
@@ -84,6 +85,7 @@ public class UploadSessionService {
                 .user(user)
                 .uploadedRanges(new HashSet<BytesRange>())
                 .tempFilePath(uploadPath + "/" + checksum + ".tmp")
+                .parentId(parentId)
                 .build();
         repository.save(uploadSession);
 
@@ -96,6 +98,7 @@ public class UploadSessionService {
         throw exception;
     }
 
+    @Transactional 
     public WriteChunkResult writeChunk(UUID id, MultipartFile file, long start, long end, User user) {
         long fileSize = file.getSize();
 
@@ -159,8 +162,7 @@ public class UploadSessionService {
 
                 Instant taken_at = metadataService.extractTakenAt(Path.of(storagePath), uploadSession.getMediaType(), uploadSession.getFilename());
 
-                MediaAsset mediaAsset = mediaAssetService.createMediaAsset(user, uploadSession.getFilename(), sf, taken_at);
-
+                MediaAsset mediaAsset = mediaAssetService.createMediaAsset(user, uploadSession.getFilename(), sf, taken_at, uploadSession.getParentId());
                 repository.deleteById(id);
                 return WriteChunkResult.from(mediaAsset);
 

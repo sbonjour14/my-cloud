@@ -21,7 +21,10 @@ import java.util.UUID;
 @Entity
 @Table(
     name = "albums",
-    uniqueConstraints = @UniqueConstraint(columnNames = {"owner_id", "name"})
+    uniqueConstraints = @UniqueConstraint(
+        name = "uk_albums_owner_parent_name",
+        columnNames = {"owner_id", "parent_id", "name"}
+    )
 )
 @Getter
 @Setter

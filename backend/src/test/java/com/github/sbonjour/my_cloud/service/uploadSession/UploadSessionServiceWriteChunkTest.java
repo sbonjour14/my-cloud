@@ -280,7 +280,7 @@ public class UploadSessionServiceWriteChunkTest extends UploadSessionServiceTest
             when(repository.findById(any(UUID.class))).thenReturn(Optional.of(us));
             when(repository.save(any())).thenAnswer(invocation -> invocation.<UploadSession>getArgument(0));
 
-            when(mediaAssetService.createMediaAsset(any(User.class), anyString(), any())).thenAnswer(invocation -> {
+            when(mediaAssetService.createMediaAsset(any(User.class), anyString(), any(), any())).thenAnswer(invocation -> {
                 User usr = invocation.getArgument(0);
                 String filename = invocation.getArgument(1);
                 StoredFile sf = invocation.getArgument(2);
@@ -309,7 +309,7 @@ public class UploadSessionServiceWriteChunkTest extends UploadSessionServiceTest
             verify(repository).deleteById(us.getId());
 
             verify(fileService).renameFile(eq(Path.of(us.getTempFilePath())), eq(Path.of(expectedStoredFile.getStoragePath())));
-            verify(mediaAssetService).createMediaAsset(eq(user), eq(us.getFilename()), eq(resultStoredFile));
+            verify(mediaAssetService).createMediaAsset(eq(user), eq(us.getFilename()), eq(resultStoredFile), any());
 
             assertThat(resultAsset.getFilename()).isEqualTo(expectedMediaAsset.getFilename());
             assertThat(resultAsset.getOwner()).isEqualTo(expectedMediaAsset.getOwner());

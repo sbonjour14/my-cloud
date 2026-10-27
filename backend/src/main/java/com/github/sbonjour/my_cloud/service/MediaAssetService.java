@@ -21,10 +21,12 @@ import org.springframework.data.domain.Window;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.github.sbonjour.my_cloud.MediaAssetWindow;
 import com.github.sbonjour.my_cloud.config.RabbitMQConfig;
+import com.github.sbonjour.my_cloud.entity.Album;
 import com.github.sbonjour.my_cloud.entity.MediaAsset;
 import com.github.sbonjour.my_cloud.entity.StoredFile;
 import com.github.sbonjour.my_cloud.entity.User;
@@ -34,6 +36,8 @@ import com.github.sbonjour.my_cloud.exception.NotFoundException;
 import com.github.sbonjour.my_cloud.filter.MediaAssetFilter;
 import com.github.sbonjour.my_cloud.repository.MediaAssetRepository;
 import com.github.sbonjour.my_cloud.specification.MediaAssetSpecs;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import lombok.RequiredArgsConstructor;
 
@@ -46,6 +50,7 @@ public class MediaAssetService {
     private final RabbitTemplate rabbitTemplate;
     private final FileService fileService;
     private final AlbumService albumService;
+    private final AlbumItemService albumItemService;
 
     @Value("${file.storage.path:/app/uploads}")
     private String uploadPath;
@@ -86,7 +91,9 @@ public class MediaAssetService {
         return mediaAsset;
     }
 
-    public MediaAsset createMediaAsset(User owner, String filename, StoredFile sf) {
+    @Transactional 
+    public MediaAsset createMediaAsset(User owner, String filename, StoredFile sf, UUID parentId) {
+        Album a = albumService.getAlbum(parentId, owner);
         MediaAsset ma = mediaAssetRepository.save(MediaAsset.builder()
             .owner(owner)
             .filename(filename)
@@ -94,15 +101,18 @@ public class MediaAssetService {
             .fileType(sf.getFileType())
             .build()
         );
-        if(!sf.isHasThumbnail())
-            publishThumbnailGenerationMessage(ma);
+        albumItemService.addMediaAssetInAlbum(a, ma);
+        if (!sf.isHasThumbnail()) {
+            publishAfterCommit(() -> publishThumbnailGenerationMessage(ma));
+        }
         return ma;
     }
 
-    public MediaAsset createMediaAsset(User owner, String filename, StoredFile sf, Instant taken_at) {
+    public MediaAsset createMediaAsset(User owner, String filename, StoredFile sf, Instant taken_at, UUID parentId) {
         if(taken_at == null)
-            return createMediaAsset(owner, filename, sf);
+            return createMediaAsset(owner, filename, sf, parentId);
 
+        Album a = albumService.getAlbum(parentId, owner);
         MediaAsset ma = mediaAssetRepository.save(MediaAsset.builder()
             .owner(owner)
             .filename(filename)
@@ -112,8 +122,10 @@ public class MediaAssetService {
             .fileType(sf.getFileType())
             .build()
         );
-        if(!sf.isHasThumbnail())
-            publishThumbnailGenerationMessage(ma);
+        albumItemService.addMediaAssetInAlbum(a, ma);
+        if (!sf.isHasThumbnail()) {
+            publishAfterCommit(() -> publishThumbnailGenerationMessage(ma));
+        }
         return ma;
     }
 
@@ -257,4 +269,16 @@ public class MediaAssetService {
         return new MediaAssetWindow(window.getContent(), next);
     }
 
+    private void publishAfterCommit(Runnable action) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    action.run();
+                }
+            });
+        } else {
+            action.run(); // pas de transaction : on publie directement
+        }
+    }
 }

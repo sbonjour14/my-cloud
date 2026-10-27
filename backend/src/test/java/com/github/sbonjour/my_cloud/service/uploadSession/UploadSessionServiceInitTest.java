@@ -59,7 +59,7 @@ public class UploadSessionServiceInitTest extends UploadSessionServiceTest {
 
                 InitUploadResult result = service.init("test.jpg", MediaType.IMAGE_JPEG, FileType.IMAGE, 10L,
                                 "checksum",
-                                user);
+                                user, null);
 
                 verify(repository).findByChecksumAndUser(eq("checksum"), eq(user));
                 verify(storedFileService).findByChecksum(eq("checksum"));
@@ -92,7 +92,7 @@ public class UploadSessionServiceInitTest extends UploadSessionServiceTest {
 
                 InitUploadResult result = service.init("test.jpg", MediaType.IMAGE_JPEG, FileType.IMAGE, 10L,
                                 "checksum",
-                                user);
+                                user, null);
 
                 verify(repository).findByChecksumAndUser(eq("checksum"), eq(user));
 
@@ -123,7 +123,7 @@ public class UploadSessionServiceInitTest extends UploadSessionServiceTest {
                 when(storedFileService.findByChecksum(anyString())).thenReturn(storedFile);
 
                 when(mediaAssetService.findByOwnerAndStoredFile(any(), any())).thenReturn(null);
-                when(mediaAssetService.createMediaAsset(any(), anyString(), any())).thenAnswer(invocation -> {
+                when(mediaAssetService.createMediaAsset(any(), anyString(), any(), any())).thenAnswer(invocation -> {
                         User usr = invocation.getArgument(0);
                         String filename = invocation.getArgument(1);
                         StoredFile sf = invocation.getArgument(2);
@@ -138,9 +138,9 @@ public class UploadSessionServiceInitTest extends UploadSessionServiceTest {
 
                 InitUploadResult result = service.init("test.jpg", MediaType.IMAGE_JPEG, FileType.IMAGE, 10L,
                                 "checksum",
-                                user);
+                                user, null);
 
-                verify(mediaAssetService).createMediaAsset(eq(user), eq("test.jpg"), eq(storedFile));
+                verify(mediaAssetService).createMediaAsset(eq(user), eq("test.jpg"), eq(storedFile), null);
                 verify(mediaAssetService).findByOwnerAndStoredFile(eq(user), eq(storedFile));
 
                 assertThat(result).isNotNull();
@@ -178,7 +178,7 @@ public class UploadSessionServiceInitTest extends UploadSessionServiceTest {
 
                 InitUploadResult result = service.init("test.jpg", MediaType.IMAGE_JPEG, FileType.IMAGE, 10L,
                                 "checksum",
-                                user);
+                                user, null);
 
                 verify(mediaAssetService).findByOwnerAndStoredFile(eq(user), eq(storedFile));
 

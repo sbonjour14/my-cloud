@@ -47,7 +47,7 @@ public class UploadSessionController {
         FileType fileType = fileService.getFileType(request.mediaType.toString());
 
         InitUploadResult result = uploadSessionService.init(request.filename, request.mediaType, fileType,
-                request.totalSize, request.checksum, user);
+                request.totalSize, request.checksum, user, request.parentId());
 
         return ResponseEntity.status(HttpStatus.CREATED).body(InitUploadSessionResult.from(result));
     }
@@ -79,7 +79,9 @@ public class UploadSessionController {
             @NotBlank(message = "filename is required") String filename,
             @NotNull(message = "media type is required") MediaType mediaType,
             @Positive(message = "total size is required") long totalSize,
-            @NotBlank(message = "checksum is required") String checksum) {
+            @NotBlank(message = "checksum is required") String checksum,
+            UUID parentId
+        ) {
     }
 
     private record InitUploadSessionResult(boolean fileAlreadyExists, String url) {

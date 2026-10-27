@@ -28,17 +28,22 @@ public class MediaAssetSpecs {
         return (root, query, cb) -> cb.equal(root.get("fileType"), fileType);
     }
 
-    // Ignoré si null
     public static Specification<MediaAsset> inAlbum(UUID albumId, User owner) {
-        if (albumId == null) return (r, q, cb) -> cb.conjunction();
         return (root, query, cb) -> {
-            Subquery<Integer> subquery = query.subquery(Integer.class); // Integer just for syntax, to get a subquey
+            Subquery<Integer> subquery = query.subquery(Integer.class);
             Root<AlbumItem> albumItem = subquery.from(AlbumItem.class);
 
+            if (albumId == null) {
+                // racine : aucun AlbumItem pour ce média
+                subquery.select(cb.literal(1)).where(
+                        cb.equal(albumItem.get("mediaAsset"), root));
+                return cb.not(cb.exists(subquery));
+            }
+
+            // album : le média appartient à cet album
             subquery.select(cb.literal(1)).where(
-                cb.equal(albumItem.get("album").get("id"), albumId),
-                cb.equal(albumItem.get("mediaAsset"), root)
-                );
+                    cb.equal(albumItem.get("album").get("id"), albumId),
+                    cb.equal(albumItem.get("mediaAsset"), root));
             return cb.exists(subquery);
         };
     }

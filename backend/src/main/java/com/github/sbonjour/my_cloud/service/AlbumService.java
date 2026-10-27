@@ -37,10 +37,18 @@ public class AlbumService {
     }
 
     public List<Album> getAlbums(UUID parentId, User owner) {
-        Specification<Album> specs = Specification.allOf(
+        Specification<Album> specs; 
+        if(parentId == null) specs = Specification.allOf(
             AlbumSpecs.hasOwner(owner),
             AlbumSpecs.hasParent(null)
         );
+        else {
+            Album parent = getAlbum(parentId, owner);
+            specs = Specification.allOf(
+                AlbumSpecs.hasParent(parent),
+                AlbumSpecs.hasOwner(owner)
+            );
+        }
         return repository.findAll(specs, Sort.by(Sort.Direction.DESC, "createdAt"));
     }
 

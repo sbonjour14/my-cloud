@@ -55,6 +55,9 @@ public class UploadSession {
     @Column(nullable = false)
     long uploadedSize;
 
+    @Column(nullable = true)
+    UUID parentId;
+
     @Enumerated(EnumType.STRING)
     @Builder.Default
     UploadSessionStatus status = UploadSessionStatus.UPLOADING;
