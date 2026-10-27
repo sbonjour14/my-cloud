@@ -11,13 +11,15 @@ import com.github.sbonjour.my_cloud.entity.Album;
 import com.github.sbonjour.my_cloud.entity.User;
 
 public interface AlbumRepository extends JpaRepository<Album, UUID>, JpaSpecificationExecutor<Album> {
-    List<Album> findByOwnerAndParentIsNull(User owner);
-
     boolean existsByIdAndOwner(UUID albumId, User owner);
 
-    boolean existsByName(String name);
+    boolean existsByNameAndOwner(String name, User owner);
 
     Optional<Album> findByIdAndOwner(UUID albumId, User owner);
 
     List<Album> findByOwnerAndParent(User owner, Album parent);
+
+    Optional<Album> findByNameAndOwner(String rootAlbum, User owner);
+
+    Album[] findByParent(Album album);
 }

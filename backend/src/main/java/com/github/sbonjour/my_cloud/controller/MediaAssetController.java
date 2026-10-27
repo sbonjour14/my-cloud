@@ -24,7 +24,7 @@ import com.github.sbonjour.my_cloud.dto.MediaAssetDetailResponse;
 import com.github.sbonjour.my_cloud.dto.MediaAssetSummaryResponse;
 import com.github.sbonjour.my_cloud.entity.MediaAsset;
 import com.github.sbonjour.my_cloud.entity.User;
-import com.github.sbonjour.my_cloud.filter.MediaAssetFilter;
+import com.github.sbonjour.my_cloud.service.AlbumService;
 import com.github.sbonjour.my_cloud.service.MediaAssetService;
 
 import lombok.RequiredArgsConstructor;
@@ -33,6 +33,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class MediaAssetController {
     private final MediaAssetService mediaAssetService;
+    private final AlbumService albumService;
 
     /**
      * Uploads a media asset for the authenticated user.
@@ -127,8 +128,13 @@ public class MediaAssetController {
      * @return 204 No Content if deletion was successful, or 404 if not found
      */
     @DeleteMapping("/mediaAssets/{id}")
-    public ResponseEntity<Void> deleteMediaAsset(@PathVariable("id") UUID id, @AuthenticationPrincipal User user) {
-        mediaAssetService.deleteMediaAsset(id, user);
+    public ResponseEntity<Void> deleteMediaAsset(@PathVariable("id") UUID id, @AuthenticationPrincipal User user, @RequestParam(required = false) UUID albumId) {
+        if(albumId == null) {
+            mediaAssetService.deleteMediaAsset(id, user, albumService.getRootAlbum(user).getId());
+        } else {
+            mediaAssetService.deleteMediaAsset(id, user, albumId);
+
+        }
         return ResponseEntity.noContent().build();
     }
 
@@ -165,8 +171,8 @@ public class MediaAssetController {
     public ResponseEntity<MediaAssetWindowResponse> getMediaAssetsList(@AuthenticationPrincipal User user,
             @RequestParam(required = false) String cursor, @RequestParam(defaultValue = "20") int size,
             @RequestParam(defaultValue = "DESC") OrderValues order, @RequestParam (required = false) FileType type, @RequestParam (required = false) UUID albumId) {
-        
-        MediaAssetWindow window2 = mediaAssetService.getScroll(cursor, size, order.equals(OrderValues.ASC), new MediaAssetFilter(user, type, albumId));
+        // refactor les appels pour l'album
+        MediaAssetWindow window2 = mediaAssetService.getScroll(cursor, size, order.equals(OrderValues.ASC), user, type, albumId);
 
         return ResponseEntity.ok(MediaAssetWindowResponse.from(window2));
     }

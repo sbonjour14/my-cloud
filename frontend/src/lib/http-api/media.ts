@@ -33,8 +33,8 @@ export async function getMediaAssets(page: number, size: number, order: "ASC" | 
 	return response as MediaAssetDetailResponse[];
 }
 
-export async function deleteMediaAsset(id: string) : Promise<void> {
-	await api.delete("/mediaAssets/" + id);
+export async function deleteMediaAsset(id: string, albumId?:string) : Promise<void> {
+	await api.delete("/mediaAssets/" + id, {params: {albumId}});
 }
 
 

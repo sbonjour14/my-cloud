@@ -1,5 +1,7 @@
 package com.github.sbonjour.my_cloud.service;
 
+import com.github.sbonjour.my_cloud.dto.UserResponse;
+import com.github.sbonjour.my_cloud.entity.Album;
 import com.github.sbonjour.my_cloud.entity.User;
 import com.github.sbonjour.my_cloud.exception.EmailAlreadyUsedException;
 import com.github.sbonjour.my_cloud.exception.InvalidCredentialsException;
@@ -17,6 +19,7 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final AlbumService albumService;
 
     /**
      * Password must contain at least one digit, one lowercase, one uppercase,
@@ -30,7 +33,7 @@ public class AuthService {
             throw new InvalidInputException("Password must contain at least one digit, one lowercase, one uppercase, one special character (@#$%^&+=.!), and be at least 8 characters long, with no whitespace.");
         }
     }
-    public User register(String email, String rawPassword, String displayName) {
+    public UserResponse register(String email, String rawPassword, String displayName) {
         if (userRepository.findByEmail(email).isPresent()) {
             throw new EmailAlreadyUsedException("this email address is already used");
         }
@@ -41,7 +44,9 @@ public class AuthService {
                 .displayName(displayName)
                 .password(passwordEncoder.encode(rawPassword))
                 .build();
-        return userRepository.save(newUser);
+        Album root = albumService.createAlbum("_ROOT_", null, newUser);
+        User user = userRepository.save(newUser);
+        return UserResponse.fromEntity(user, root);
     }
 
     public String login(String email, String rawPassword) {

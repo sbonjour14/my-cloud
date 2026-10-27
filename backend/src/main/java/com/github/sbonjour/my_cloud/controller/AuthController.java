@@ -1,7 +1,6 @@
 package com.github.sbonjour.my_cloud.controller;
 
 import com.github.sbonjour.my_cloud.dto.UserResponse;
-import com.github.sbonjour.my_cloud.entity.User;
 import com.github.sbonjour.my_cloud.service.AuthService;
 
 import jakarta.servlet.http.HttpServletResponse;
@@ -39,8 +38,8 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<UserResponse> register(@Valid @RequestBody RegisterRequest request) {
-        User user = authService.register(request.email(), request.password(), request.displayName());
-        return ResponseEntity.ok(UserResponse.fromEntity(user));
+        UserResponse response = authService.register(request.email(), request.password(), request.displayName());
+        return ResponseEntity.ok(response);
     }
 
     /**

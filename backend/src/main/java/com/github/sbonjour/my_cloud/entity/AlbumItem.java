@@ -11,6 +11,9 @@ import lombok.Setter;
 import java.time.Instant;
 import java.util.UUID;
 
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
+
 /**
  * Represents a media item (photo or video) that belongs to an album.
  *
@@ -35,6 +38,7 @@ public class AlbumItem {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "album_id", nullable = false)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private Album album;
 
     @ManyToOne(fetch = FetchType.LAZY)

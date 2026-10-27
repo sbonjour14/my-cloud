@@ -5,7 +5,8 @@ import { mediaAssetsKeys } from "./mediaAssetsKeys";
 export function useDeleteMediaAsset() {
     const queryClient = useQueryClient();
     const mutation = useMutation({
-        mutationFn: (id: string) => deleteMediaAsset(id),
+        mutationFn: ({ id, albumId }: { id: string; albumId?: string }) =>
+            deleteMediaAsset(id, albumId),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: mediaAssetsKeys.all });
             mutation.reset();

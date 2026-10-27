@@ -11,6 +11,9 @@ import lombok.Setter;
 import java.time.Instant;
 import java.util.UUID;
 
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
+
 /**
  * Represents a share of an album with another user.
  *
@@ -34,8 +37,9 @@ public class AlbumShare {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "album_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "album_id")
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private Album album;
 
     @ManyToOne(fetch = FetchType.LAZY)

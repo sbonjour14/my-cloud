@@ -7,8 +7,6 @@ import com.github.sbonjour.my_cloud.entity.User;
 
 public class AlbumSpecs {
     public static Specification<Album> hasParent(Album parent) {
-        if(parent == null) return (root, query, cb) -> cb.isNull(root.get("parent"));
-
         return (root, query, cb) -> cb.equal(root.get("parent"), parent);
     }
 

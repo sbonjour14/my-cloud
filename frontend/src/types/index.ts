@@ -26,7 +26,8 @@ export type UserResponse = {
   email: string,
   displayName: string,
   role: Role,
-  createdAt: string
+  createdAt: string,
+  rootAlbumId: string
 }
 
 export type MediaAssetDetailResponse = {

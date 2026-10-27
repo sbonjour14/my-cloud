@@ -6,10 +6,11 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import com.github.sbonjour.my_cloud.entity.Album;
 import com.github.sbonjour.my_cloud.entity.User;
 import com.github.sbonjour.my_cloud.entity.User.Role;
+import com.github.sbonjour.my_cloud.repository.AlbumRepository;
 import com.github.sbonjour.my_cloud.repository.UserRepository;
-
 
 @Configuration
 public class DataInitializer {
@@ -20,23 +21,32 @@ public class DataInitializer {
     @Value("${root.password}")
     private String rootPassword;
 
-
+    private String rootAlbum = "_ROOT_";
 
     @Bean
-    CommandLineRunner initUsers(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    CommandLineRunner initUsers(UserRepository userRepository, AlbumRepository albumRepository,
+            PasswordEncoder passwordEncoder) {
         return args -> {
-            if(userRepository.findByEmail(rootEmail).isEmpty()) {
+            if (userRepository.findByEmail(rootEmail).isEmpty()) {
                 User root = User.builder()
-                .displayName(rootDisplayName)
-                .email(rootEmail)
-                .password(passwordEncoder.encode(rootPassword))
-                .role(Role.ADMIN)
-                .build();
+                        .displayName(rootDisplayName)
+                        .email(rootEmail)
+                        .password(passwordEncoder.encode(rootPassword))
+                        .role(Role.ADMIN)
+                        .build();
 
                 userRepository.save(root);
+                if (albumRepository.findByNameAndOwner(rootAlbum, root).isEmpty()) {
+                    Album album = Album.builder()
+                            .name(rootAlbum)
+                            .owner(root)
+                            .build();
+
+                    albumRepository.save(album);
+                }
             }
             System.out.println("Root user added !");
         };
     }
-    
+
 }

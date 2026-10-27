@@ -4,7 +4,7 @@ import { useGridColumns } from "@/hooks/useGridColumns";
 import type { AlbumCrumb, ScrollParams } from "@/types";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { cn } from "cn";
-import { FolderIcon } from "lucide-react";
+import { FolderIcon, TrashIcon } from "lucide-react";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import MediaAssetCard from "./media-asset/media-asset-card";
 import { Spinner } from "./ui/spinner";
@@ -12,6 +12,9 @@ import { useDeleteMediaAsset } from "@/hooks/mediaAsset";
 import { AnimatePresence } from "motion/react";
 import SelectionBar from "./selection-bar";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "./ui/breadcrumb";
+import { Button } from "./ui/button";
+import { useDeleteAlbum } from "@/hooks/album/useDeleteAlbum";
+import type { AlbumSummary } from "@/types/album";
 
 
 
@@ -26,11 +29,11 @@ const toLabel = (takenAt: string) =>
     formatter.format(new Date(`${takenAt.substring(0, 7)}-01T00:00:00Z`));
 
 type GalleryProps = {
-  currentAlbum?: string;
-  path: AlbumCrumb[];
-  onOpenAlbum: (album: AlbumCrumb) => void;
-  onNavigate: (index: number) => void;
-  onRoot: () => void;
+    currentAlbum: string;
+    path: AlbumCrumb[];
+    onOpenAlbum: (album: AlbumCrumb) => void;
+    onNavigate: (index: number) => void;
+    onRoot: () => void;
 };
 
 export function Gallery({ currentAlbum, path, onOpenAlbum, onNavigate, onRoot }: GalleryProps) {
@@ -63,6 +66,7 @@ export function Gallery({ currentAlbum, path, onOpenAlbum, onNavigate, onRoot }:
     const unselectAll = () => setSelected(new Set())
 
     const { deleteAsset } = useDeleteMediaAsset();
+    const { mutateAsync: deleteAlbum, isPending } = useDeleteAlbum();
 
 
     useEffect(() => {
@@ -104,6 +108,15 @@ export function Gallery({ currentAlbum, path, onOpenAlbum, onNavigate, onRoot }:
     const firstVisibleItem = items[firstVisibleRow * columns];
     const currentLabel = firstVisibleItem ? toLabel(firstVisibleItem.takenAt) : "";
 
+    async function handleDeleteAlbum(a: AlbumSummary) {
+        try {
+            await deleteAlbum(a);
+
+        } catch (error) {
+            alert("Error !");
+        }
+    };
+
     return (
         <>
             <div className="flex flex-1 px-2">
@@ -143,7 +156,7 @@ export function Gallery({ currentAlbum, path, onOpenAlbum, onNavigate, onRoot }:
                     total={allIds.length}
                     onToggleAll={toggleAll}
                     onDelete={() => {
-                        selected.forEach((id) => deleteAsset(id));
+                        selected.forEach((id) => deleteAsset({ id: id, albumId: currentAlbum }));
                         setSelected(new Set())
                         setIsSelectonMode(false);
                     }}
@@ -155,15 +168,25 @@ export function Gallery({ currentAlbum, path, onOpenAlbum, onNavigate, onRoot }:
                 <div ref={parentRef} className="h-full overflow-auto">
                     {albums && albums.length > 0 && <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-3 p-4">
                         {albums.map((a) => (
-                            <button
+                            <div
                                 key={a.id}
-                                type="button"
-                                className="group flex items-center gap-3 rounded-xl border bg-blue-50 px-4 py-3 text-left transition hover:bg-blue-100 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                                className="flex relative items-center gap-3 rounded-xl border bg-blue-50 px-4 py-3 text-left transition hover:bg-blue-100 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                                 onClick={() => onOpenAlbum({ id: a.id, label: a.name })}
                             >
                                 <FolderIcon className="size-6 shrink-0 text-gray-600 group-hover:text-blue-600" />
                                 <span className="min-w-0 flex-1 truncate text-sm font-medium">{a.name}</span>
-                            </button>
+                                <Button
+                                    variant="destructive"
+                                    disabled={isPending}
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        if (isPending) return;
+                                        handleDeleteAlbum(a);
+                                    }}
+                                >
+                                    <TrashIcon />
+                                </Button>
+                            </div>
                         ))}
                     </div>
                     }

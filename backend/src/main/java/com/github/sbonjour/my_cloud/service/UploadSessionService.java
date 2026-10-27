@@ -61,6 +61,7 @@ public class UploadSessionService {
 
     public InitUploadResult init(String filename, MediaType mediaType, FileType fileType, long totalSize,
             String checksum, User user, UUID parentId) {
+        
         UploadSession us = findByChecksumAndUser(checksum, user);
         if (us != null)
             return InitUploadResult.from(us);

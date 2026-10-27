@@ -262,7 +262,7 @@ public class MediaAssetServiceTest {
         void shouldThrow_whenMediaAssetNotFound() {
             when(mediaAssetRepository.findById(mediaAsset.getId())).thenReturn(Optional.empty());
 
-            assertThatThrownBy(() -> service.deleteMediaAsset(mediaAsset.getId(), owner))
+            assertThatThrownBy(() -> service.deleteMediaAsset(mediaAsset.getId(), owner, any()))
                     .isInstanceOf(NotFoundException.class)
                     .hasMessage("Media asset not found");
 
@@ -279,7 +279,7 @@ public class MediaAssetServiceTest {
 
             when(mediaAssetRepository.findById(mediaAsset.getId())).thenReturn(Optional.of(mediaAsset));
 
-            assertThatThrownBy(() -> service.deleteMediaAsset(mediaAsset.getId(), otherUser))
+            assertThatThrownBy(() -> service.deleteMediaAsset(mediaAsset.getId(), otherUser, any()))
                     .isInstanceOf(AccessDeniedException.class)
                     .hasMessage("You don't have access to this media asset");
 
@@ -294,7 +294,7 @@ public class MediaAssetServiceTest {
             try (MockedStatic<Files> filesMock = mockStatic(Files.class)) {
                 filesMock.when(() -> Files.deleteIfExists(Path.of(sf.getStoragePath()))).thenReturn(true);
 
-                service.deleteMediaAsset(mediaAsset.getId(), owner);
+                service.deleteMediaAsset(mediaAsset.getId(), owner, any());
 
                 verify(mediaAssetRepository).delete(mediaAsset);
                 verify(storedFileService).delete(sf);
@@ -314,7 +314,7 @@ public class MediaAssetServiceTest {
             when(mediaAssetRepository.findById(mediaAsset.getId())).thenReturn(Optional.of(mediaAsset));
             when(mediaAssetRepository.findByStoredFile(sf)).thenReturn(List.of(otherMediaAsset));
 
-            service.deleteMediaAsset(mediaAsset.getId(), owner);
+            service.deleteMediaAsset(mediaAsset.getId(), owner, any());
 
             verify(mediaAssetRepository).delete(mediaAsset);
             verify(storedFileService, never()).delete(any());
@@ -329,7 +329,7 @@ public class MediaAssetServiceTest {
                 filesMock.when(() -> Files.deleteIfExists(Path.of(sf.getStoragePath())))
                         .thenThrow(new IOException("disk error"));
 
-                assertThatThrownBy(() -> service.deleteMediaAsset(mediaAsset.getId(), owner))
+                assertThatThrownBy(() -> service.deleteMediaAsset(mediaAsset.getId(), owner, any()))
                         .isInstanceOf(InternalServerErrorException.class)
                         .hasMessage("Error while deleting the file");
 

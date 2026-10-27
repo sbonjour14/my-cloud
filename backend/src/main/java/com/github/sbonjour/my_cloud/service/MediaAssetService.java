@@ -24,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.github.sbonjour.my_cloud.FileType;
 import com.github.sbonjour.my_cloud.MediaAssetWindow;
 import com.github.sbonjour.my_cloud.config.RabbitMQConfig;
 import com.github.sbonjour.my_cloud.entity.Album;
@@ -155,7 +156,7 @@ public class MediaAssetService {
         return mediaAsset;
     }
 
-    public void deleteMediaAsset(UUID id, User user) {
+    public void deleteMediaAsset(UUID id, User user, UUID albumId) {
         MediaAsset mediaAsset = mediaAssetRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Media asset not found"));
 
@@ -163,6 +164,10 @@ public class MediaAssetService {
             throw new AccessDeniedException("You don't have access to this media asset");
         }
 
+        Album a = albumService.getAlbum(albumId, user);
+
+        albumItemService.deleteMediaAssetFromAlbum(mediaAsset, a);;
+        
         StoredFile storedFile = mediaAsset.getStoredFile();
         mediaAssetRepository.delete(mediaAsset);
 
@@ -242,9 +247,14 @@ public class MediaAssetService {
     }
 
 
-    public MediaAssetWindow getScroll(String cursor, int size, boolean asc, MediaAssetFilter filter) {
-
-        albumService.checkAlbumValid(filter.albumId(), filter.owner());
+    public MediaAssetWindow getScroll(String cursor, int size, boolean asc, User user, FileType type, UUID albumId) {
+        MediaAssetFilter filter;
+        if(albumId == null) 
+            filter = new MediaAssetFilter(user, type, albumService.getRootAlbum(user).getId());
+        else {
+            albumService.checkAlbumValid(albumId, user);
+            filter = new MediaAssetFilter(user, type, albumId);
+        }
 
         Sort sort = asc
             ? Sort.by("takenAt", "id").ascending()
@@ -280,5 +290,27 @@ public class MediaAssetService {
         } else {
             action.run(); // pas de transaction : on publie directement
         }
+    }
+
+    public List<MediaAsset> getFromAlbum(Album a, User owner) {
+        MediaAssetFilter filter = new MediaAssetFilter(owner, null, a.getId());
+        Specification<MediaAsset> spec = MediaAssetSpecs.fromFilter(filter);
+
+        return mediaAssetRepository.findAll(spec);
+    }
+
+    public void deleteAll(List<UUID> assetIds) {
+        if(assetIds.isEmpty()) return;
+
+        mediaAssetRepository.deleteAllById(assetIds);
+    }
+
+    public void deleteOrphans(List<UUID> assetIds) {
+        if (assetIds.isEmpty())
+            return;
+        List<UUID> orphans = assetIds.stream()
+                .filter(id -> !albumItemService.existsByMediaAssetId(id))
+                .toList();
+        mediaAssetRepository.deleteAllById(orphans);
     }
 }

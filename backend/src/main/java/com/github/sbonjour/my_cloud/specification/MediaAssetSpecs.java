@@ -33,13 +33,6 @@ public class MediaAssetSpecs {
             Subquery<Integer> subquery = query.subquery(Integer.class);
             Root<AlbumItem> albumItem = subquery.from(AlbumItem.class);
 
-            if (albumId == null) {
-                // racine : aucun AlbumItem pour ce média
-                subquery.select(cb.literal(1)).where(
-                        cb.equal(albumItem.get("mediaAsset"), root));
-                return cb.not(cb.exists(subquery));
-            }
-
             // album : le média appartient à cet album
             subquery.select(cb.literal(1)).where(
                     cb.equal(albumItem.get("album").get("id"), albumId),

@@ -24,6 +24,7 @@ import com.github.sbonjour.my_cloud.exception.InvalidInputException;
 import com.github.sbonjour.my_cloud.FileType;
 import com.github.sbonjour.my_cloud.entity.UploadSession;
 import com.github.sbonjour.my_cloud.entity.User;
+import com.github.sbonjour.my_cloud.service.AlbumService;
 import com.github.sbonjour.my_cloud.service.FileService;
 import com.github.sbonjour.my_cloud.service.UploadSessionService;
 import com.github.sbonjour.my_cloud.service.UploadSessionService.InitUploadResult;
@@ -40,14 +41,21 @@ import lombok.RequiredArgsConstructor;
 public class UploadSessionController {
     private final UploadSessionService uploadSessionService;
     private final FileService fileService;
+    private final AlbumService albumService;
 
     @PostMapping("/upload-sessions/init")
     public ResponseEntity<InitUploadSessionResult> initUploadSession(
             @Valid @RequestBody InitUploadSessionRequest request, @AuthenticationPrincipal User user) {
         FileType fileType = fileService.getFileType(request.mediaType.toString());
 
+        UUID albumId;
+        if(request.parentId() == null)
+            albumId = albumService.getRootAlbum(user).getId();
+        else
+            albumId = request.parentId();
+
         InitUploadResult result = uploadSessionService.init(request.filename, request.mediaType, fileType,
-                request.totalSize, request.checksum, user, request.parentId());
+                request.totalSize, request.checksum, user, albumId);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(InitUploadSessionResult.from(result));
     }

@@ -120,7 +120,7 @@ export function UploadProvider({ children }: { children: ReactNode }) {
                     return item;
                 }));
                 files.current.delete(newItem.id);
-                return false;
+                return true;
             }
             const uploadId = data.url.split("/").pop()!;
 
