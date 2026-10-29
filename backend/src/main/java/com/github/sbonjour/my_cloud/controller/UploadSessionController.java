@@ -62,7 +62,7 @@ public class UploadSessionController {
 
     @GetMapping("/upload-sessions/{id}")
     public ResponseEntity<UploadSessionResponse> getUploadSession(@PathVariable UUID id, @AuthenticationPrincipal User user) {
-        UploadSession us = uploadSessionService.findById(id, user);
+        UploadSession us = uploadSessionService.getByIdAndUser(id, user);
         return ResponseEntity.ok(UploadSessionResponse.from(us));
     }
 

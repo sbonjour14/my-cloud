@@ -1,5 +1,6 @@
 package com.github.sbonjour.my_cloud.entity;
 
+import java.nio.file.Path;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -66,9 +67,14 @@ public class StoredFile {
     private Instant createdAt = Instant.now();
 
 
-    public String getThumbnailPath() {
-        int lastSlash = storagePath.lastIndexOf('/');
-        String checksum = storagePath.substring(lastSlash + 1);
-        return storagePath.substring(0, lastSlash) + "/thumbnail/" + checksum;
+    public Path getThumbnailPath() {
+        return Path.of(Path.of(storagePath).getParent().toString(), "/thumbnail/", checksum);
+        // int lastSlash = storagePath.lastIndexOf('/');
+        // String checksum = storagePath.substring(lastSlash + 1);
+        // return storagePath.substring(0, lastSlash) + "/thumbnail/" + checksum;
+    }
+
+    public Path getStoragePath() {
+        return Path.of(storagePath);
     }
 }

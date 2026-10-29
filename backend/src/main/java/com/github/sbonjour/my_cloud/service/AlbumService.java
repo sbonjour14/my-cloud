@@ -49,27 +49,16 @@ public class AlbumService {
     }
 
     public List<Album> getAlbums(UUID parentId, User owner) {
-        Specification<Album> specs; 
-        if(parentId == null) specs = Specification.allOf(
-            AlbumSpecs.hasOwner(owner),
-            AlbumSpecs.hasParent(getRootAlbum(owner))
-        );
-        else {
-            Album parent = getAlbum(parentId, owner);
-            specs = Specification.allOf(
+        Album parent = getAlbum(parentId, owner);
+        Specification<Album> specs = Specification.allOf(
                 AlbumSpecs.hasParent(parent),
-                AlbumSpecs.hasOwner(owner)
-            );
-        }
+                AlbumSpecs.hasOwner(owner));
+
         return repository.findAll(specs, Sort.by(Sort.Direction.DESC, "createdAt"));
     }
 
     public Album createAlbum(String name, UUID parentId, User owner) {
-        Album parent;
-        if(parentId == null)
-            parent = getRootAlbum(owner);
-        else 
-            parent = getAlbum(parentId, owner);
+        Album parent = getAlbum(parentId, owner);
 
         if(repository.existsByNameAndOwner(name, owner))
             throw new ConflictException("Album with this name already exists");

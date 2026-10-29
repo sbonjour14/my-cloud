@@ -10,7 +10,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.List;
 
 /**
@@ -44,7 +43,7 @@ public class OrphanedFileCleanupJob {
 
         for (StoredFile storedFile : orphaned) {
             try {
-                Files.deleteIfExists(Path.of(storedFile.getStoragePath()));
+                Files.deleteIfExists(storedFile.getStoragePath());
                 storedFileRepository.delete(storedFile);
                 log.info("Deleted orphaned file: {} ({})", storedFile.getId(), storedFile.getStoragePath());
             } catch (IOException e) {

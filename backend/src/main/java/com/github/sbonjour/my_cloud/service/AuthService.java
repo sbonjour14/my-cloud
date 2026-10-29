@@ -11,6 +11,7 @@ import com.github.sbonjour.my_cloud.security.JwtService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -33,6 +34,7 @@ public class AuthService {
             throw new InvalidInputException("Password must contain at least one digit, one lowercase, one uppercase, one special character (@#$%^&+=.!), and be at least 8 characters long, with no whitespace.");
         }
     }
+    @Transactional 
     public UserResponse register(String email, String rawPassword, String displayName) {
         if (userRepository.findByEmail(email).isPresent()) {
             throw new EmailAlreadyUsedException("this email address is already used");

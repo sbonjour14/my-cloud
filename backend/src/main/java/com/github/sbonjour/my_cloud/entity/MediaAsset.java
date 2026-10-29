@@ -56,13 +56,11 @@ public class MediaAsset {
     @Builder.Default
     private Instant createdAt = Instant.now();
     
-    @Column(nullable = false, updatable = false)
-    @Builder.Default
-    private Instant takenAt = Instant.now();
+    @Column(nullable = true, updatable = true)
+    private Instant takenAt;
 
-    @Column(nullable = false)
-    @Builder.Default
-    private Boolean takenAtKnown = false;
+    @Column(nullable = false, updatable = true)
+    private Instant sortDate;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -70,5 +68,11 @@ public class MediaAsset {
 
     public String getUrl() {
         return "/mediaAssets/" + id;
+    }
+
+    @PrePersist
+    @PreUpdate
+    void computeSortDate() {
+        this.sortDate = (takenAt != null) ? takenAt : createdAt;
     }
 }

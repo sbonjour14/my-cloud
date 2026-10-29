@@ -1,5 +1,6 @@
 package com.github.sbonjour.my_cloud.entity;
 
+import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
@@ -128,5 +129,9 @@ public class UploadSession {
 
     public String getUrl() {
         return "/upload-sessions/" + id;
+    }
+
+    public Path getTempFilePath() {
+        return Path.of(tempFilePath);
     }
 }

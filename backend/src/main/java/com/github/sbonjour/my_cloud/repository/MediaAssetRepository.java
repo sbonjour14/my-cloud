@@ -22,6 +22,8 @@ import com.github.sbonjour.my_cloud.entity.User;
 public interface MediaAssetRepository extends JpaRepository<MediaAsset, UUID>, JpaSpecificationExecutor<MediaAsset> {
     List<MediaAsset> findByOwner(User owner);
 
+    Optional<MediaAsset> findByIdAndOwner(UUID id, User owner);
+
     Optional<MediaAsset> findByOwnerAndFilenameIgnoringCase(User owner, String fileName);
 
     Optional<MediaAsset> findByOwnerAndStoredFile(User owner, StoredFile storedFile);
@@ -34,7 +36,7 @@ public interface MediaAssetRepository extends JpaRepository<MediaAsset, UUID>, J
             SELECT 1 FROM MediaAsset ma WHERE ma.owner = :user AND ma.storedFile = s
             )
             """)
-    Long getUserTotalStorageUsed(@Param("user") User user);
+    Long getUserStorageUsed(@Param("user") User user);
 
     long countByOwner(User owner);
 

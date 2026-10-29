@@ -1,9 +1,7 @@
 package com.github.sbonjour.my_cloud.service;
 
 import com.drew.imaging.ImageMetadataReader;
-import com.drew.metadata.Directory;
 import com.drew.metadata.Metadata;
-import com.drew.metadata.Tag;
 import com.drew.metadata.exif.ExifSubIFDDirectory;
 import com.drew.metadata.mov.QuickTimeDirectory;
 import com.drew.metadata.mp4.Mp4Directory;
@@ -79,7 +77,6 @@ public class MetadataService {
     private Instant extractVideo(Path file) {
         try {
             Metadata metadata = ImageMetadataReader.readMetadata(file.toFile());
-            showDetails(metadata);
 
             Date date = null;
             Mp4Directory mp4 = metadata.getFirstDirectoryOfType(Mp4Directory.class);
@@ -127,24 +124,4 @@ public class MetadataService {
         }
     }
 
-    public static void showDetails(Metadata metadata) {
-        System.out.println();
-        System.out.println();
-        for (Directory directory : metadata.getDirectories()) {
-            System.out.println("===== " + directory.getName() + " =====");
-
-            for (Tag tag : directory.getTags()) {
-                System.out.println(
-                        tag.getTagName() + " : " + tag.getDescription());
-            }
-
-            if (directory.hasErrors()) {
-                for (String error : directory.getErrors()) {
-                    System.out.println("ERROR : " + error);
-                }
-            }
-        }
-        System.out.println();
-        System.out.println();
-    }
 }

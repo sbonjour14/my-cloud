@@ -112,4 +112,11 @@ public class FileService {
                     "An error occurred while moving the file: " + filePath + " to: " + target);
         }
     }
+    public void deleteFile(Path of) {
+        try {
+            Files.deleteIfExists(of);
+        } catch (IOException e) {
+            System.err.println("Error Deleting the file" + of.toString());
+        } 
+    }
 }

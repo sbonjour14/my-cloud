@@ -13,5 +13,5 @@ public record MediaAssetSummaryResponse(
     Instant takenAt
 ) {
 public static MediaAssetSummaryResponse fromEntity(MediaAsset ma){
-    return new MediaAssetSummaryResponse(ma.getId(), ma.getFileType(), ma.getStoredFile().isHasThumbnail(), ma.getTakenAt());
+    return new MediaAssetSummaryResponse(ma.getId(), ma.getFileType(), ma.getStoredFile().isHasThumbnail(), ma.getSortDate());
 }}
