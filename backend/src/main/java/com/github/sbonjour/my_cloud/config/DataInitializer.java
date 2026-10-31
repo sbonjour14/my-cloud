@@ -34,7 +34,7 @@ public class DataInitializer {
      * with the configured email. Does nothing otherwise.
      *
      * @param userRepository  the user repository
-     * @param albumRepository the album repository
+     * @param albumService    the album service
      * @param passwordEncoder the encoder used to hash the administrator password
      * @return the runner executed once at startup
      */

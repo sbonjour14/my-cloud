@@ -29,7 +29,7 @@ public class AuthService {
 
     /**
      * Password must contain at least one digit, one lowercase, one uppercase,
-     * one special character (@#$%^&+=.!), and be at least 8 characters long,
+     * one special character (@#$%^&amp;+=.!), and be at least 8 characters long,
      * with no whitespace.
      */
     private static final String PASSWORD_PATTERN = "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&+=.!])(?=\\S+$).{8,}$";

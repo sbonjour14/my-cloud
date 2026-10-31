@@ -21,7 +21,6 @@ import com.github.sbonjour.my_cloud.FileType;
 import com.github.sbonjour.my_cloud.MediaAssetWindow;
 import com.github.sbonjour.my_cloud.entity.Album;
 import com.github.sbonjour.my_cloud.entity.MediaAsset;
-import com.github.sbonjour.my_cloud.entity.MediaAsset.MediaAssetBuilder;
 import com.github.sbonjour.my_cloud.entity.StoredFile;
 import com.github.sbonjour.my_cloud.entity.User;
 import com.github.sbonjour.my_cloud.exception.InvalidInputException;
@@ -55,26 +54,27 @@ public class MediaAssetService {
     /**
      * Creates a media asset for an existing stored file, adds it to an album and
      * requests the generation of its thumbnail (asynchronous).
-     * If {@code taken_at} is null, the creation date is used for sorting.
+     * If {@code takenAt} is null, the creation date is used for sorting.
      *
      * @param owner    the owner of the media asset
      * @param filename the original name of the file
      * @param sf       the stored file
-     * @param taken_at the date the media was taken, may be null
+     * @param takenAt  the date the media was taken, may be null
      * @param album    the album to add the media asset to
      * @return the created media asset
      */
     @Transactional
-    public MediaAsset createMediaAsset(User owner, String filename, StoredFile sf, Instant taken_at, Album album) {
-        MediaAssetBuilder builder = MediaAsset.builder();
+    public MediaAsset createMediaAsset(User owner, String filename, StoredFile sf, Instant takenAt, Album album) {
 
-        builder.owner(owner)
+        MediaAsset ma = MediaAsset.builder()
+                .owner(owner)
                 .filename(filename)
                 .storedFile(sf)
                 .fileType(sf.getFileType())
-                .takenAt(taken_at);
+                .takenAt(takenAt)
+                .build();
 
-        MediaAsset ma = mediaAssetRepository.save(builder.build());
+        ma = mediaAssetRepository.saveAndFlush(ma);
 
         albumItemService.addMediaAssetInAlbum(album, ma);
 
