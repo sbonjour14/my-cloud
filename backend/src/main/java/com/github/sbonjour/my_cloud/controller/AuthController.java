@@ -69,7 +69,16 @@ public class AuthController {
         ;
         return ResponseEntity.ok(new LoginResponse(token));
     }
+    
 
+    /**
+     * Logs out the user calling this endpoint.
+     * The authentication cookie ({@code my-cloud-token}) is cleared by sending
+     * an expired, empty cookie in the response.
+     *
+     * @param response the HTTP response, used to set the cookie-clearing header
+     * @return 200 OK with no body
+     */
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(HttpServletResponse response) {
         ResponseCookie cookie = ResponseCookie.from("my-cloud-token", "")
@@ -80,7 +89,6 @@ public class AuthController {
                 .maxAge(0)
                 .build();
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
-        System.out.println("cookie enlevé");
         return ResponseEntity.ok().build();
     }
 
@@ -89,7 +97,7 @@ public class AuthController {
      *
      * Includes validation annotations to ensure the email is in a valid
      * format, the password meets complexity requirements, and the display
-     * name is not blank. These constraints are enforced automatically by
+     * name is not blank.  
      * Spring's validation framework when @Valid is used in controller methods.
      */
 
@@ -103,12 +111,11 @@ public class AuthController {
      * Request payload for user login.
      *
      * Includes validation annotations to ensure the email is in a valid
-     * format and the password is not blank. These constraints are enforced
-     * automatically by Spring's validation framework when @Valid is used
-     * in controller methods.
+     * format and the password is not blank.
      */
+
     public record LoginRequest(
-            @NotBlank(message = "Email is required") String email,
+            @NotBlank(message = "Email is required") @Email(message = "Invalid email format") String email,
             @NotBlank(message = "Password is required") String password) {
     }
 

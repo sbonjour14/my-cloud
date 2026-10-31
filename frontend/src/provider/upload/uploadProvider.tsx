@@ -143,7 +143,7 @@ export function UploadProvider({ children }: { children: ReactNode }) {
             // quelle que soit l'erreur, l'item ne doit pas rester bloqué sur "LOADING"/"UPLOADING"
             setStatus(newItem.id, "PAUSED");
             if (axios.isAxiosError(error)) {
-                alert("upload failed, please retry");
+                alert(error.response?.data.message);
             }
             return false;
         }

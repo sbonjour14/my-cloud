@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.github.sbonjour.my_cloud.FileType;
+import com.github.sbonjour.my_cloud.entity.Album;
 import com.github.sbonjour.my_cloud.entity.MediaAsset;
 import com.github.sbonjour.my_cloud.entity.StoredFile;
 import com.github.sbonjour.my_cloud.entity.UploadSession;
@@ -37,6 +38,8 @@ public class UploadSessionService {
     private final StoredFileService storedFileService;
     private final FileService fileService;
     private final MetadataService metadataService;
+    private final AlbumItemService albumItemService;
+    private final AlbumService albumService;
 
     @Value("${upload.chunk-size.image:1048576}")
     private long imageChunkSize;
@@ -55,6 +58,9 @@ public class UploadSessionService {
     public InitUploadResult init(String filename, MediaType mediaType, FileType fileType, long totalSize,
             String checksum, User user, UUID parentId) {
 
+        Album parent = albumService.getAlbum(parentId, user);
+
+        
         Optional<UploadSession> us = repository.findByChecksumAndUser(checksum, user);
         if (us.isPresent())
             return InitUploadResult.from(us.get());
@@ -62,10 +68,15 @@ public class UploadSessionService {
         StoredFile sf = storedFileService.findByChecksum(checksum);
         if (sf != null) {
             MediaAsset ma = mediaAssetService.getByOwnerAndStoredFile(user, sf);
-            if (ma != null)
+            if (ma != null) {
+                if (albumItemService.isMediaAssetInAlbum(parent, ma)) {
+                    throw new ConflictException("Can not add a media in the same album twice");
+                }
+                albumItemService.addMediaAssetInAlbum(parent, ma);
                 return InitUploadResult.from(ma);
+            }
             Instant takenAt = metadataService.extractTakenAt(sf.getStoragePath(), sf.getMediaType(), filename);
-            ma = mediaAssetService.createMediaAsset(user, filename, sf, takenAt, parentId);
+            ma = mediaAssetService.createMediaAsset(user, filename, sf, takenAt, parent);
             return InitUploadResult.from(ma);
         }
 
@@ -95,23 +106,23 @@ public class UploadSessionService {
         long fileSize = file.getSize();
         UploadSession uploadSession = getByIdAndUser(id, user);
 
-        if(uploadSession.isComplete()) 
+        if (uploadSession.isComplete())
             return finalizeUpload(uploadSession, user);
 
         validateChunk(uploadSession, fileSize, start, end);
 
-        boolean success = fileService.writeChunk(file, start, uploadSession.getTempFilePath());
-
-        if (!success) {
+        try {
+            fileService.writeChunk(file, start, uploadSession.getTempFilePath());
+        } catch (InternalServerErrorException e) {
             uploadSession.setStatus(UploadSessionStatus.PAUSED);
             repository.save(uploadSession);
-            throw new InternalServerErrorException("Error while writing chunk in disk");
+            throw e;
         }
 
         uploadSession.addRange(start, end);
         uploadSession.addUploadedSize(fileSize);
 
-        if(uploadSession.isComplete()) {
+        if (uploadSession.isComplete()) {
             return finalizeUpload(uploadSession, user);
         }
         return WriteChunkResult.from(repository.save(uploadSession));
@@ -197,8 +208,10 @@ public class UploadSessionService {
             Instant takenAt = metadataService.extractTakenAt(storagePath, uploadSession.getMediaType(),
                     uploadSession.getFilename());
 
+            Album parent = albumService.getAlbum(uploadSession.getParentId(), user);
+
             MediaAsset mediaAsset = mediaAssetService.createMediaAsset(user, uploadSession.getFilename(), sf, takenAt,
-                    uploadSession.getParentId());
+                    parent);
 
             repository.deleteById(uploadSession.getId());
             return WriteChunkResult.from(mediaAsset);

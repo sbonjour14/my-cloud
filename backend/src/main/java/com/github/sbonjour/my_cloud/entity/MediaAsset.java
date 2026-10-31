@@ -23,9 +23,7 @@ import com.github.sbonjour.my_cloud.FileType;
  */
 
 @Entity
-@Table(name = "media_assets", uniqueConstraints = {
-        @UniqueConstraint(columnNames = { "owner_id", "filename" })
-}, indexes = {
+@Table(name = "media_assets", indexes = {
         @Index(name = "idx_media_assets_owner_taken_at", columnList = "owner_id, taken_at DESC, id DESC"),
         @Index(name = "idx_media_assets_owner_type_taken_at", columnList = "owner_id, file_type, taken_at DESC, id DESC")
 })

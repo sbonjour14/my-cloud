@@ -15,12 +15,12 @@ import java.util.List;
 /**
  * Scheduled job for cleaning up orphaned stored files.
  *
- * This job runs daily at 3 AM and identifies stored files that are not associated
- * with any media assets. It deletes the physical files from the storage and removes
- * their records from the database.
+ * This job runs daily at 3 AM and identifies stored files that are not
+ * associated
+ * with any media assets. It deletes the physical files and their thumbnails
+ * from
+ * the storage and removes their records from the database.
  */
-
-
 @Component
 @RequiredArgsConstructor
 @Slf4j
@@ -28,7 +28,15 @@ public class OrphanedFileCleanupJob {
 
     private final StoredFileRepository storedFileRepository;
 
-    // Tous les jours à 3h du matin
+    /**
+     * Deletes the stored files that are not referenced by any media asset.
+     * Runs every day at 3 AM. For each orphaned file, the thumbnail (if any) and
+     * the
+     * physical file are deleted first, then the database record. If a file cannot
+     * be
+     * deleted, the error is logged, the record is kept, and the file is retried on
+     * the next run.
+     */
     @Scheduled(cron = "0 0 3 * * *")
     @Transactional
     public void cleanupOrphanedFiles() {
@@ -43,6 +51,8 @@ public class OrphanedFileCleanupJob {
 
         for (StoredFile storedFile : orphaned) {
             try {
+                if (!storedFile.isHasThumbnail())
+                    Files.deleteIfExists(storedFile.getThumbnailPath());
                 Files.deleteIfExists(storedFile.getStoragePath());
                 storedFileRepository.delete(storedFile);
                 log.info("Deleted orphaned file: {} ({})", storedFile.getId(), storedFile.getStoragePath());

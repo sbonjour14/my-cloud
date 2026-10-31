@@ -21,14 +21,14 @@ public class UserController {
     /**
      * Retrieves the currently authenticated user's information.
      *
-     * The user is obtained from the Spring Security Authentication object,
-     * which is automatically populated based on the JWT token provided in
-     * the request. The response includes a public representation of the user.
+     * The user is obtained from the Spring Security context, which is
+     * automatically populated from the JWT token provided in the request.
+     * The response includes a public representation of the user, along with
+     * the id of their root album.
      *
-     * @param authentication the Spring Security Authentication object
-     * @return 200 OK with UserResponse containing user details
+     * @param user the authenticated user (injected by Spring Security)
+     * @return 200 OK with a UserResponse containing the user details
      */
-
     @GetMapping("/me")
     public ResponseEntity<UserResponse> getCurrentUser(@AuthenticationPrincipal User user) {
 

@@ -5,6 +5,7 @@ import com.github.sbonjour.my_cloud.security.JwtAuthenticationFilter;
 
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
@@ -15,6 +16,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+
 
 @Configuration
 @EnableWebSecurity 
@@ -71,5 +73,35 @@ public class SecurityConfig {
                 .addFilterBefore(internalSecretFilter, JwtAuthenticationFilter.class);
 
         return http.build();
+    }
+
+    /**
+     * Prevents Spring Boot from registering {@link JwtAuthenticationFilter} as a
+     * global servlet filter. The filter must only run inside the Spring Security
+     * filter chain, where it is added explicitly.
+     *
+     * @param filter the JWT authentication filter
+     * @return a disabled registration for the filter
+     */
+    @Bean
+    public FilterRegistrationBean<JwtAuthenticationFilter> jwtFilterRegistration(JwtAuthenticationFilter filter) {
+            FilterRegistrationBean<JwtAuthenticationFilter> registration = new FilterRegistrationBean<>(filter);
+            registration.setEnabled(false);
+            return registration;
+    }
+
+    /**
+     * Prevents Spring Boot from registering {@link InternalSecretFilter} as a
+     * global servlet filter. The filter must only run inside the Spring Security
+     * filter chain, where it is added explicitly.
+     *
+     * @param filter the internal secret filter
+     * @return a disabled registration for the filter
+     */
+    @Bean
+    public FilterRegistrationBean<InternalSecretFilter> internalSecretFilterRegistration(InternalSecretFilter filter) {
+            FilterRegistrationBean<InternalSecretFilter> registration = new FilterRegistrationBean<>(filter);
+            registration.setEnabled(false);
+            return registration;
     }
 }

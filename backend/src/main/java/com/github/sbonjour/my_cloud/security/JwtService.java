@@ -14,11 +14,12 @@ import java.util.UUID;
 /**
  * Service for handling JSON Web Tokens (JWT) for user authentication.
  *
- * This service provides methods to generate JWT tokens for users, extract user IDs
- * from tokens, and validate the tokens. It uses a secret key for signing the tokens
+ * This service provides methods to generate JWT tokens for users, extract user
+ * IDs
+ * from tokens, and validate the tokens. It uses a secret key for signing the
+ * tokens
  * and supports token expiration.
  */
-
 @Service
 public class JwtService {
 
@@ -28,23 +29,46 @@ public class JwtService {
     @Value("${jwt.expiration}")
     private long expirationMillis;
 
+    /**
+     * Builds the key used to sign and verify tokens from the configured secret
+     * ({@code jwt.secret}).
+     *
+     * @return the HMAC signing key
+     */
     private SecretKey getSigningKey() {
         return Keys.hmacShaKeyFor(secretKey.getBytes());
     }
 
+    /**
+     * Generates a signed JWT for the given user.
+     *
+     * The token's subject is the user id as a claim. 
+     * It expires after the configured duration ({@code jwt.expiration},
+     * in milliseconds).
+     *
+     * @param user the user the token is generated for
+     * @return the signed token
+     */
     public String generateToken(User user) {
         Date now = new Date();
         Date expiry = new Date(now.getTime() + expirationMillis);
 
         return Jwts.builder()
                 .subject(user.getId().toString())
-                .claim("email", user.getEmail())
                 .issuedAt(now)
                 .expiration(expiry)
                 .signWith(getSigningKey())
                 .compact();
     }
 
+    /**
+     * Extracts the user id from the provided JWT token.
+     *
+     * @param token the JWT token
+     * @return the id of the user the token was issued for
+     * @throws io.jsonwebtoken.JwtException if the token is invalid, expired or
+     *                                      not signed with the expected key
+     */
     public UUID extractUserId(String token) {
         String subject = extractAllClaims(token).getSubject();
         return UUID.fromString(subject);
@@ -59,7 +83,6 @@ public class JwtService {
      * @param token the JWT token to validate
      * @return true if the token is valid, false otherwise
      */
-
     public boolean isTokenValid(String token) {
         try {
             Claims claims = extractAllClaims(token);
@@ -74,10 +97,11 @@ public class JwtService {
      *
      * This method parses the token and retrieves the claims contained within it.
      * It throws an exception if the token is invalid or cannot be parsed.
-     * 
      *
      * @param token the JWT token from which to extract claims
      * @return the Claims object containing the token's claims
+     * @throws io.jsonwebtoken.JwtException if the token is invalid, expired or
+     *                                      not signed with the expected key
      */
     private Claims extractAllClaims(String token) {
         return Jwts.parser()

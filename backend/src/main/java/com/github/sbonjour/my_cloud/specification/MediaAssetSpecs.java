@@ -13,27 +13,54 @@ import com.github.sbonjour.my_cloud.filter.MediaAssetFilter;
 import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.Subquery;
 
+/**
+ * JPA specifications used to filter media assets.
+ */
 public class MediaAssetSpecs {
 
-    private MediaAssetSpecs() {}
+    private MediaAssetSpecs() {
+    }
 
-    // Toujours appliqué
+    /**
+     * Matches the media assets owned by the given user.
+     * This specification should always be applied, so that a user never
+     * accesses the media assets of another user.
+     *
+     * @param owner the owner of the media assets
+     * @return the specification
+     */
     public static Specification<MediaAsset> hasOwner(User owner) {
         return (root, query, cb) -> cb.equal(root.get("owner"), owner);
     }
 
-    // Ignoré si null
+    /**
+     * Matches the media assets of the given file type.
+     * If {@code fileType} is null, the filter is ignored and every media asset
+     * matches.
+     *
+     * @param fileType the file type to filter on, or null to ignore this filter
+     * @return the specification
+     */
     public static Specification<MediaAsset> hasFileType(FileType fileType) {
-        if (fileType == null) return (r, q, cb) -> cb.conjunction();
+        if (fileType == null)
+            return (r, q, cb) -> cb.conjunction();
         return (root, query, cb) -> cb.equal(root.get("fileType"), fileType);
     }
 
+    /**
+     * Matches the media assets that belong to the given album.
+     * The check is done with a subquery on the album items.
+     *
+     * @param albumId the id of the album
+     * @param owner   the owner of the album (currently not used by the query)
+     * @return the specification
+     */
     public static Specification<MediaAsset> inAlbum(UUID albumId, User owner) {
         return (root, query, cb) -> {
             Subquery<Integer> subquery = query.subquery(Integer.class);
             Root<AlbumItem> albumItem = subquery.from(AlbumItem.class);
 
-            // album : le média appartient à cet album
+            // the media asset belongs to this album
             subquery.select(cb.literal(1)).where(
                     cb.equal(albumItem.get("album").get("id"), albumId),
                     cb.equal(albumItem.get("mediaAsset"), root));
@@ -41,11 +68,17 @@ public class MediaAssetSpecs {
         };
     }
 
-
+    /**
+     * Builds a specification combining all the criteria of a filter:
+     * owner, album and file type.
+     *
+     * @param filter the filter describing the criteria
+     * @return the combined specification
+     */
     public static Specification<MediaAsset> fromFilter(MediaAssetFilter filter) {
         return Specification.allOf(
-            hasOwner(filter.owner()),
-            inAlbum(filter.albumId(), filter.owner()),
-            hasFileType(filter.fileType()));
+                hasOwner(filter.owner()),
+                inAlbum(filter.albumId(), filter.owner()),
+                hasFileType(filter.fileType()));
     }
 }
