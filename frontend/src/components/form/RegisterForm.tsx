@@ -53,7 +53,7 @@ export function RegisterForm({
     const password = watch("password");
 
     const onSubmit = async (data: RegisterFormValues) => {
-        const { confirmPassword, ...payload } = data;
+        const { confirmPassword: _confirmPassword, ...payload } = data;
         try {
             await registerUser(payload);
             reset();

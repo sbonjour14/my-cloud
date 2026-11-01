@@ -68,7 +68,7 @@ export function UploadProvider({ children }: { children: ReactNode }) {
                 const newSize: number = uploadedSizes.current.get(id)! + (end - start + 1);
                 uploadedSizes.current.set(id, newSize);
                 i++;
-            } catch (error) {
+            } catch {
                 if (!signal.aborted) {
                     setStatus(id, "PAUSED");
                     return false;
@@ -239,7 +239,7 @@ export function UploadProvider({ children }: { children: ReactNode }) {
                 },
 
                 close: (id: UploadSession) => {
-                    id;
+                    console.log("close",id);
                 },
                 uploads: uploads,
             }}
