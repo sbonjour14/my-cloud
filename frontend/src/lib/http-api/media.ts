@@ -1,4 +1,4 @@
-import type { ScrollParams, MediaAssetDetailResponse, Scroll, MediaAssetSummaryResponse } from "@/types";
+import type { ScrollParams, MediaAsset, Scroll, MediaAssetSummary } from "@/types";
 import { api } from "../axios";
 
 const url = "/media-assets";
@@ -8,7 +8,7 @@ export async function getStorageUsed() : Promise<number> {
 	return response;
 }
 
-export async function uploadFile(file: File, parentId?:string): Promise<MediaAssetDetailResponse> {
+export async function uploadFile(file: File, parentId?:string): Promise<MediaAsset> {
 	const formData = new FormData()
 	formData.append("file", file)
 	if(parentId) formData.append("parrentId", parentId)
@@ -17,7 +17,7 @@ export async function uploadFile(file: File, parentId?:string): Promise<MediaAss
 		headers: { "Content-Type": "multipart/form-data" },
 	})
 
-	return response as MediaAssetDetailResponse;
+	return response as MediaAsset;
 }
 
 
@@ -33,8 +33,8 @@ export async function getCount() : Promise<number> {
 
 
 
-export async function getScroll(p: ScrollParams) : Promise<Scroll<MediaAssetSummaryResponse>> {
-	const {data} = await api.get<Scroll<MediaAssetDetailResponse>>(url, {params: p});
+export async function getScroll(p: ScrollParams) : Promise<Scroll<MediaAssetSummary>> {
+	const {data} = await api.get<Scroll<MediaAsset>>(url, {params: p});
 	return data;
 
 }

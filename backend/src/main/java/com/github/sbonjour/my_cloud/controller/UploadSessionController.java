@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -119,6 +120,25 @@ public class UploadSessionController {
             return ResponseEntity.status(HttpStatus.CREATED).body(result.mediaAsset().getUrl());
         return ResponseEntity.ok(null);
     }
+
+    /**
+     * Deletes an upload session.
+     *
+     * Any chunks already received for this session are discarded, and the session
+     * can no longer be used to upload data. Only the user who owns the session
+     * can delete it.
+     *
+     * @param id   the UUID of the upload session to delete
+     * @param user the authenticated user (injected by Spring Security)
+     * @return 204 NO CONTENT if the session was deleted
+     * @throws NotFoundException if the upload session does not exist
+     */
+    @DeleteMapping("/upload-sessions/{id}")
+    public ResponseEntity<Void> deleteUploadSession(@PathVariable UUID id, @AuthenticationPrincipal User user) {
+        uploadSessionService.deleteUploadSession(id, user);
+        return ResponseEntity.noContent().build();
+    }
+
 
     /**
      * Payload used to initialize an upload session.

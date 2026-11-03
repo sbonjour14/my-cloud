@@ -1,4 +1,4 @@
-import type { UserResponse } from "@/types"
+import type { User } from "@/types"
 import { logoutUser } from "@/lib/http-api/auth"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "./ui/dropdown-menu"
 import { Avatar, AvatarFallback } from "./ui/avatar"
@@ -8,7 +8,7 @@ import { useNavigate } from "react-router-dom"
 
 export interface AvatarActionProps {
     className?: string,
-    user: UserResponse,
+    user: User,
 }
 
 export default function AvatarAction({className, user} : AvatarActionProps) {

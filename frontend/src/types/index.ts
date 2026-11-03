@@ -21,7 +21,7 @@ export type RegisterResponse = {
   role : Role,
 }
 
-export type UserResponse = {
+export interface User  {
   id: string,
   email: string,
   displayName: string,
@@ -30,18 +30,14 @@ export type UserResponse = {
   rootAlbumId: string
 }
 
-export type MediaAssetDetailResponse = {
-  id: string,
+export interface MediaAsset extends MediaAssetSummary {
   filename: string,
   url: string
   thumbnailUrl: string,
   createdAt: string,
-  takenAt: string,
-  hasThumbnail: boolean,
-  type: FileType
 }
 
-export type MediaAssetSummaryResponse = {
+export interface MediaAssetSummary {
   id: string,
   takenAt: string,
   hasThumbnail: boolean,

@@ -330,4 +330,24 @@ public class UploadSessionService {
 
     }
 
+    /**
+     * Deletes an upload session that has not completed yet.
+     *
+     * The temporary file holding the chunks received so far is removed, then the
+     * session itself is deleted. If the session is already complete, nothing is
+     * done: the media asset has been created and is not affected.
+     *
+     * @param id   the UUID of the upload session to delete
+     * @param user the user requesting the deletion, who must own the session
+     * @throws NotFoundException if no session with this id exists for this user
+     */
+    public void deleteUploadSession(UUID id, User user) {
+        UploadSession us = getByIdAndUser(id, user);
+        if(us.getStatus().equals(UploadSessionStatus.COMPLETE))
+            return;
+
+        fileService.deleteFile(us.getTempFilePath());
+        repository.delete(us);
+    }
+
 }

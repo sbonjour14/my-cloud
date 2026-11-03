@@ -7,14 +7,14 @@ import type { ReactNode } from "react"
 import { useNavigate } from "react-router-dom"
 import { Spinner } from "../ui/spinner"
 import { Progress } from "../ui/progress"
-import type { UserResponse } from "@/types"
+import type { User } from "@/types"
 import { useStorageUsage } from "@/hooks/useStorageUsage"
 import { renderStorageUsed } from "@/utils/formatBytes"
 
 
 export interface NavDrawerProps {
     className?: string
-    user: UserResponse
+    user: User
 }
 
 export type NavDrawerContentItem = {

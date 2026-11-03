@@ -1,7 +1,7 @@
 import { api } from "@/lib/axios";
 import { uploadsessionsUrl } from ".";
 
-export async function uploadChunk(uploadId: string, file: File, start: number, end: number, signal : AbortSignal) : Promise<null> {
+export async function uploadChunk(uploadId: string, file: File, start: number, end: number, signal : AbortSignal) : Promise<null | string> {
 
     const chunk = file.slice(start, end+1, file.type);
 
