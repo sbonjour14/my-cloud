@@ -1,15 +1,26 @@
+
 import { useState } from "react";
+import { Link } from "react-router-dom"; // ou le Link de votre routeur
 import {
     CheckIcon,
     ChevronDownIcon,
+    FileWarningIcon,
     ImageIcon,
-    Link,
-    Loader2Icon,
     PauseIcon,
+    PlayIcon,
     VideoIcon,
     XIcon,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import {
+    Attachment,
+    AttachmentAction,
+    AttachmentActions,
+    AttachmentContent,
+    AttachmentDescription,
+    AttachmentMedia,
+    AttachmentTitle,
+} from "@/components/ui/attachment";
+import { Spinner } from "@/components/ui/spinner";
 import {
     Collapsible,
     CollapsibleContent,
@@ -24,6 +35,21 @@ function getPercent(item: UploadSession) {
     return Math.round((item.uploadedSize / item.totalSize) * 100);
 }
 
+function getState(status: UploadSession["status"]) {
+    switch (status) {
+        case "LOADING":
+            return "processing";
+        case "UPLOADING":
+            return "uploading";
+        case "PAUSED":
+            return "idle";
+        case "FAILED":
+            return "error";
+        case "COMPLETE":
+            return "done";
+    }
+}
+
 function UploadRow({ item }: { item: UploadSession }) {
     const pause = useUploadStore(s => s.pause);
     const cancel = useUploadStore(s => s.cancel);
@@ -32,82 +58,80 @@ function UploadRow({ item }: { item: UploadSession }) {
     const percent = getPercent(item);
     const TypeIcon = item.type === "VIDEO" ? VideoIcon : ImageIcon;
 
+    const description =
+        item.status === "FAILED"
+            ? item.error ?? "Upload failed"
+            : item.status === "COMPLETE"
+                ? "Uploaded"
+                : item.status === "PAUSED"
+                    ? `Paused at ${percent}%`
+                    : item.status === "LOADING"
+                        ? "Preparing…"
+                        : `Uploading · ${percent}%`;
+
     return (
-        <li className="flex items-center gap-3 px-4 py-3 z-100">
-            <TypeIcon className="size-4 shrink-0 text-muted-foreground" />
-
-            <div className="min-w-0 flex-1 space-y-1.5">
-                {item.status === "COMPLETE" && item.assetId ? (
-                    <Link
-                        to={`${import.meta.env.VITE_API_URL}/media/${item.assetId}.jpg`}
-                        className="block truncate text-sm font-medium hover:underline"
-                    >
-                        {item.name}
-                    </Link>
-                ) : (
-                    <p className="truncate text-sm font-medium">{item.name}</p>
-                )}
-
-                {item.status === "FAILED" ? (
-                    <p className="truncate text-xs text-destructive">{item.error ?? "Upload failed"}</p>
-                ) : item.status === "COMPLETE" ? (
-                    <p className="text-xs text-muted-foreground">Uploaded</p>
-                ) : item.status === "PAUSED" ? (
-                    <p className="text-xs text-muted-foreground">Paused at {percent}%</p>
-                ) : item.status === "LOADING" ? (
-                    <p className="text-xs text-muted-foreground">Preparing…</p>
-                ) : (
-                    <Progress value={percent} className="h-1.5" />
-                )}
-            </div>
-
-            <div className="flex shrink-0 items-center">
-                {item.status === "LOADING" && (
-                    <Loader2Icon className="mx-2 size-4 animate-spin text-muted-foreground" />
-                )}
-
-                {item.status === "UPLOADING" && (
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        className="size-8"
-                        aria-label="Pause upload"
-                        onClick={() => pause(item.id)}
-                    >
-                        <PauseIcon className="size-4" />
-                    </Button>
-                )}
-
-                {item.status === "COMPLETE" && (
-                    <>
-                        <CheckIcon className="mx-2 size-4 text-primary" />
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            className="size-8 cursor-pointer"
-                            aria-label="Remove from list"
-                            onClick={() => {console.log("close");
-                             close(item.id)}}
-                        >
-                            <XIcon className="size-4" />
-                        </Button>
-                    </>
-                )}
-
-                {(item.status === "UPLOADING" ||
-                    item.status === "PAUSED" ||
-                    item.status === "FAILED") && (
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            className="size-8"
-                            aria-label="Cancel upload"
-                            onClick={() => cancel(item.id)}
-                        >
-                            <XIcon className="size-4" />
-                        </Button>
+        <li>
+            <Attachment state={getState(item.status)} className="w-full rounded-none border-0">
+                <AttachmentMedia>
+                    {item.status === "LOADING" || item.status === "UPLOADING" ? (
+                        <Spinner />
+                    ) : item.status === "FAILED" ? (
+                        <FileWarningIcon />
+                    ) : item.status === "COMPLETE" ? (
+                        <CheckIcon />
+                    ) : (
+                        <TypeIcon />
                     )}
-            </div>
+                </AttachmentMedia>
+
+                <AttachmentContent>
+                    <AttachmentTitle>
+                        {item.status === "COMPLETE" && item.assetId ? (
+                            <Link
+                                to={`${import.meta.env.VITE_API_URL}/media/${item.assetId}.jpg`}
+                                className="hover:underline"
+                            >
+                                {item.name}
+                            </Link>
+                        ) : (
+                            item.name
+                        )}
+                    </AttachmentTitle>
+                    <AttachmentDescription>{description}</AttachmentDescription>
+                    {item.status === "UPLOADING" && (
+                        <Progress value={percent} className="mt-1 h-1.5" />
+                    )}
+                </AttachmentContent>
+
+                <AttachmentActions>
+                    {item.status === "UPLOADING" && (
+                        <AttachmentAction
+                            aria-label="Pause upload"
+                            onClick={() => pause(item.id)}
+                        >
+                            <PauseIcon />
+                        </AttachmentAction>
+                    )}
+
+                    {item.status === "COMPLETE" ? (
+                        <AttachmentAction
+                            aria-label="Remove from list"
+                            onClick={() => close(item.id)}
+                        >
+                            <XIcon />
+                        </AttachmentAction>
+                    ) : (
+                        item.status !== "LOADING" && (
+                            <AttachmentAction
+                                aria-label="Cancel upload"
+                                onClick={() => cancel(item.id)}
+                            >
+                                <XIcon />
+                            </AttachmentAction>
+                        )
+                    )}
+                </AttachmentActions>
+            </Attachment>
         </li>
     );
 }
@@ -140,7 +164,6 @@ export default function UploadPanel({ className }: { className?: string }) {
         >
             <CollapsibleTrigger
                 render={
-
                     <button
                         type="button"
                         className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left text-sm font-medium hover:bg-muted/50"
@@ -153,10 +176,8 @@ export default function UploadPanel({ className }: { className?: string }) {
                             )}
                         />
                     </button>
-
                 }
-            >
-            </CollapsibleTrigger>
+            />
 
             <CollapsibleContent>
                 <ul className="max-h-72 divide-y overflow-y-auto border-t">
