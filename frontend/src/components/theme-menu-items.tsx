@@ -8,7 +8,7 @@ import {
     DropdownMenuSubContent,
     DropdownMenuSubTrigger,
 } from "@/components/ui/dropdown-menu";
-import { THEMES, useTheme, type Mode } from "@/hooks/useTheme";
+import { THEMES, useTheme, type Mode } from "@/stores/ThemeStore";
 
 export function ThemeMenuItems() {
     const { theme, setTheme, mode, setMode } = useTheme();

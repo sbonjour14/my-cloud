@@ -66,7 +66,7 @@ export function Gallery({ currentAlbum, path, onOpenAlbum, onNavigate, onRoot }:
     const unselectAll = () => setSelected(new Set())
 
     const { deleteAsset } = useDeleteMediaAsset();
-    const { mutateAsync: deleteAlbum, isPending } = useDeleteAlbum();
+    const { mutateAsync: deleteAlbum, isPending, variables } = useDeleteAlbum();
 
 
     useEffect(() => {
@@ -170,14 +170,14 @@ export function Gallery({ currentAlbum, path, onOpenAlbum, onNavigate, onRoot }:
                         {albums.map((a) => (
                             <div
                                 key={a.id}
-                                className="flex relative items-center gap-3 rounded-xl border bg-blue-50 px-4 py-3 text-left transition hover:bg-blue-100 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                                className="flex bg-muted relative items-center gap-3 rounded-xl border px-4 py-3 text-left transition "
                                 onClick={() => onOpenAlbum({ id: a.id, label: a.name })}
                             >
-                                <FolderIcon className="size-6 shrink-0 text-gray-600 group-hover:text-blue-600" />
+                                <FolderIcon className="size-6 shrink-0" />
                                 <span className="min-w-0 flex-1 truncate text-sm font-medium">{a.name}</span>
                                 <Button
                                     variant="destructive"
-                                    disabled={isPending}
+                                    disabled={isPending && variables.id === a.id}
                                     onClick={(e) => {
                                         e.stopPropagation();
                                         if (isPending) return;
