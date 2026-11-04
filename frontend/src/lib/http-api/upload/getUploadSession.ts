@@ -1,10 +1,10 @@
 
 import { api } from "@/lib/axios";
-import type { UploadSession} from "@/types";
 import { uploadsessionsUrl } from ".";
+import type { UploadSessionResponse } from "@/types";
 
 
-export async function getUploadSession(id: string) : Promise<UploadSession>{
+export async function getUploadSession(id: string) : Promise<UploadSessionResponse>{
     const res = await api.get(uploadsessionsUrl + "/" + id);
     return res.data;
 }

@@ -21,7 +21,7 @@ export default function AvatarAction({className, user} : AvatarActionProps) {
 
     const avatar =  <Avatar className={"cursor-pointer "}>
                         <AvatarFallback className={"text-background bg-foreground"}>
-                            {user.displayName.charAt(0)}
+                            {user?.displayName?.charAt(0) ?? "?"}
                         </AvatarFallback>
                     </Avatar>
 
