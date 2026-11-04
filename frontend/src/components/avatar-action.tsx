@@ -5,6 +5,7 @@ import { Avatar, AvatarFallback } from "./ui/avatar"
 import { Bug, LogOutIcon, SettingsIcon, UserIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useNavigate } from "react-router-dom"
+import { ThemeMenuItems } from "./theme-menu-items"
 
 export interface AvatarActionProps {
     className?: string,
@@ -36,6 +37,7 @@ export default function AvatarAction({className, user} : AvatarActionProps) {
                     <SettingsIcon/>
                     Settings 
                 </DropdownMenuItem>
+                <ThemeMenuItems />
                 <DropdownMenuSeparator />
                 <DropdownMenuItem variant="destructive" onClick={handleLogout} className={"cursor-pointer"}>
                     <LogOutIcon/>
