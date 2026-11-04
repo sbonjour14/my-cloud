@@ -1,4 +1,4 @@
-import { CloudIcon, HomeIcon, ImageIcon, Menu, VideoIcon } from "lucide-react"
+import { CloudIcon, HomeIcon, ImageIcon, MenuIcon, VideoIcon } from "lucide-react"
 import { Drawer, DrawerContent, DrawerFooter, DrawerHeader, DrawerTrigger } from "../ui/drawer"
 import { Button } from "../ui/button"
 import { cn } from "@/lib/utils"
@@ -55,7 +55,7 @@ const content: NavDrawerContentItem[] = [
 export default function NavDrawer({ className, user }: NavDrawerProps) {
     const LIMIT = 1024 * 1024 * 1024 * 1024;
     const navigate = useNavigate();
-    const trigger = <Button variant={"ghost"}> <Menu className="size-5!" /></Button>
+    const trigger = <Button variant={"ghost"}> <MenuIcon className="size-5!" /></Button>
     const { data, isLoading } = useStorageUsage(user.id);
     const usedRation = ((data ?? 1) / LIMIT) * 100;
     const percentage: number = Math.min(usedRation, 100);
