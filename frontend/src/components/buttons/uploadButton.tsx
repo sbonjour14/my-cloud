@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { FolderPlusIcon, ImagesIcon, PlusIcon } from "lucide-react";
-import { useUpload } from "@/provider/upload";
 import { Button } from "../ui/button";
 import { cn } from "cn";
 import { CreateAlbumDialog } from "../dialogs/create-album-dialog";
+import { useUploadStore } from "@/stores/UploadStore";
 
 export default function UploadButton({albumId, className }: {albumId?:string, className?: string }) {
-    const { upload } = useUpload();
+    const upload = useUploadStore(s => s.upload);
     const [open, setOpen] = useState(false);
     const [openDialog, setOpenDialog] = useState(false);
     const wrapperRef = useRef<HTMLDivElement>(null);
@@ -43,7 +43,7 @@ export default function UploadButton({albumId, className }: {albumId?:string, cl
             "flex items-center gap-3 transition-all duration-300 ease-out",
             open
                 ? "translate-y-0 scale-100 opacity-100"
-                : "pointer-events-none translate-y-4 scale-75 opacity-0"
+                : "pointer-events-none invisible absolute bottom-0 right-0 translate-y-4 scale-75 opacity-0"
         );
 
     return (

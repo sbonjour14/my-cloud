@@ -1,4 +1,4 @@
-import type { MediaAssetSummaryResponse } from "@/types";
+import type { MediaAssetSummary } from "@/types";
 import { Card, CardContent } from "@/components/ui/card";
 import { Image as ImageIcon, Video } from "lucide-react";
 import { useState } from "react";
@@ -8,7 +8,7 @@ import { Checkbox } from "../ui/checkbox";
 import {AnimatePresence, motion} from "motion/react"
 import { Skeleton } from "../ui/skeleton";
 
-export default function MediaAssetCard({ ma, isSelectionMode, isSelected, toggleSelected }: { ma: MediaAssetSummaryResponse, isSelectionMode: boolean, isSelected: boolean, toggleSelected: (id:string) => void }) {
+export default function MediaAssetCard({ ma, isSelectionMode, isSelected, toggleSelected }: { ma: MediaAssetSummary, isSelectionMode: boolean, isSelected: boolean, toggleSelected: (id:string) => void }) {
     const TypeIcon = ma.type === "VIDEO" ? Video : ImageIcon;
 
     const [loaded, setLoaded] = useState(false);

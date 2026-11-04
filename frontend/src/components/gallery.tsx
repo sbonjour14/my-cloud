@@ -112,7 +112,7 @@ export function Gallery({ currentAlbum, path, onOpenAlbum, onNavigate, onRoot }:
         try {
             await deleteAlbum(a);
 
-        } catch (error) {
+        } catch {
             alert("Error !");
         }
     };

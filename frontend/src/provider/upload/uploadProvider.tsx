@@ -68,7 +68,7 @@ export function UploadProvider({ children }: { children: ReactNode }) {
                 const newSize: number = uploadedSizes.current.get(id)! + (end - start + 1);
                 uploadedSizes.current.set(id, newSize);
                 i++;
-            } catch (error) {
+            } catch {
                 if (!signal.aborted) {
                     setStatus(id, "PAUSED");
                     return false;
@@ -143,7 +143,7 @@ export function UploadProvider({ children }: { children: ReactNode }) {
             // quelle que soit l'erreur, l'item ne doit pas rester bloqué sur "LOADING"/"UPLOADING"
             setStatus(newItem.id, "PAUSED");
             if (axios.isAxiosError(error)) {
-                alert("upload failed, please retry");
+                alert(error.response?.data.message);
             }
             return false;
         }
@@ -239,7 +239,7 @@ export function UploadProvider({ children }: { children: ReactNode }) {
                 },
 
                 close: (id: UploadSession) => {
-                    id;
+                    console.log("close",id);
                 },
                 uploads: uploads,
             }}

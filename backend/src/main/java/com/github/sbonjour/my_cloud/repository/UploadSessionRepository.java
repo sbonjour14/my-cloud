@@ -11,5 +11,6 @@ import com.github.sbonjour.my_cloud.entity.User;
 public interface UploadSessionRepository extends JpaRepository<UploadSession, UUID>{
     
     public Optional<UploadSession> findByChecksumAndUser(String checksum, User user);
+    public Optional<UploadSession> findByIdAndUser(UUID id, User user);
     
 }

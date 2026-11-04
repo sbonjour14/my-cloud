@@ -6,14 +6,22 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import com.github.sbonjour.my_cloud.entity.Album;
 import com.github.sbonjour.my_cloud.entity.User;
 import com.github.sbonjour.my_cloud.entity.User.Role;
-import com.github.sbonjour.my_cloud.repository.AlbumRepository;
 import com.github.sbonjour.my_cloud.repository.UserRepository;
+import com.github.sbonjour.my_cloud.service.AlbumService;
 
+import lombok.extern.slf4j.Slf4j;
+
+/**
+ * Initializes the data required at application startup.
+ * Creates the administrator account (and its root album) from the
+ * {@code root.*} properties if it does not exist yet.
+ */
+@Slf4j 
 @Configuration
 public class DataInitializer {
+
     @Value("${root.email}")
     private String rootEmail;
     @Value("${root.displayName}")
@@ -21,32 +29,30 @@ public class DataInitializer {
     @Value("${root.password}")
     private String rootPassword;
 
-    private String rootAlbum = "_ROOT_";
+    /**
+     * Creates the administrator user and their root album if no user exists
+     * with the configured email. Does nothing otherwise.
+     *
+     * @param userRepository  the user repository
+     * @param albumService    the album service
+     * @param passwordEncoder the encoder used to hash the administrator password
+     * @return the runner executed once at startup
+     */
+     @Bean
+     CommandLineRunner initUsers(UserRepository userRepository, AlbumService albumService,
+             PasswordEncoder passwordEncoder) {
+         return args -> {
+             if (userRepository.findByEmail(rootEmail).isPresent())
+                 return;
 
-    @Bean
-    CommandLineRunner initUsers(UserRepository userRepository, AlbumRepository albumRepository,
-            PasswordEncoder passwordEncoder) {
-        return args -> {
-            if (userRepository.findByEmail(rootEmail).isEmpty()) {
-                User root = User.builder()
-                        .displayName(rootDisplayName)
-                        .email(rootEmail)
-                        .password(passwordEncoder.encode(rootPassword))
-                        .role(Role.ADMIN)
-                        .build();
-
-                userRepository.save(root);
-                if (albumRepository.findByNameAndOwner(rootAlbum, root).isEmpty()) {
-                    Album album = Album.builder()
-                            .name(rootAlbum)
-                            .owner(root)
-                            .build();
-
-                    albumRepository.save(album);
-                }
-            }
-            System.out.println("Root user added !");
-        };
-    }
-
+             User admin = userRepository.save(User.builder()
+                     .displayName(rootDisplayName)
+                     .email(rootEmail)
+                     .password(passwordEncoder.encode(rootPassword))
+                     .role(Role.ADMIN)
+                     .build());
+             albumService.createRootAlbum(admin);
+             log.info("Administrator account created: {}", rootEmail);
+         };
+     }
 }

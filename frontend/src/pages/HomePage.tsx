@@ -2,6 +2,7 @@ import UploadButton from "@/components/buttons/uploadButton";
 import { Gallery } from "@/components/gallery";
 import Header from "@/components/header/header";
 import { Spinner } from "@/components/ui/spinner";
+import UploadPanel from "@/components/upload/UploadPanel";
 import { useUser } from "@/hooks/useUser";
 import type { AlbumCrumb } from "@/types";
 import { useState } from "react";
@@ -26,6 +27,7 @@ export function HomePage() {
 	return (
 		<div className="flex h-screen w-full flex-col overflow-hidden">
 			<Header />
+			<UploadPanel />
 			<main className="flex min-h-0 flex-1 flex-col">
 				<Gallery
 					currentAlbum={currentAlbum}

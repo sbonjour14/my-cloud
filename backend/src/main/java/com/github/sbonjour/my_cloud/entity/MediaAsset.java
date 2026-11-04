@@ -23,9 +23,7 @@ import com.github.sbonjour.my_cloud.FileType;
  */
 
 @Entity
-@Table(name = "media_assets", uniqueConstraints = {
-        @UniqueConstraint(columnNames = { "owner_id", "filename" })
-}, indexes = {
+@Table(name = "media_assets", indexes = {
         @Index(name = "idx_media_assets_owner_taken_at", columnList = "owner_id, taken_at DESC, id DESC"),
         @Index(name = "idx_media_assets_owner_type_taken_at", columnList = "owner_id, file_type, taken_at DESC, id DESC")
 })
@@ -56,13 +54,11 @@ public class MediaAsset {
     @Builder.Default
     private Instant createdAt = Instant.now();
     
-    @Column(nullable = false, updatable = false)
-    @Builder.Default
-    private Instant takenAt = Instant.now();
+    @Column(nullable = true, updatable = true)
+    private Instant takenAt;
 
-    @Column(nullable = false)
-    @Builder.Default
-    private Boolean takenAtKnown = false;
+    @Column(nullable = false, updatable = true)
+    private Instant sortDate;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -70,5 +66,11 @@ public class MediaAsset {
 
     public String getUrl() {
         return "/mediaAssets/" + id;
+    }
+
+    @PrePersist
+    @PreUpdate
+    void computeSortDate() {
+        this.sortDate = (takenAt != null) ? takenAt : createdAt;
     }
 }
