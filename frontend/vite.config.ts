@@ -17,8 +17,8 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
       },
       manifest: {
-        name: 'My Cloud',
-        short_name: 'MyCloud',
+        name: 'Sbonjour Cloud',
+        short_name: 'SCloud',
         start_url: '/',
         display: 'standalone',
         background_color: '#fdf2f8',
