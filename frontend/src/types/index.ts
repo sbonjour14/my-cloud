@@ -1,11 +1,10 @@
 export type RegisterFormBody = {
-  displayName: string,
-  email: string,
+  username: string,
   password: string,
 }
 
 export type LoginFormBody = {
-  email : string,
+  username : string,
   password : string
 }
 
@@ -15,16 +14,14 @@ export type Role = "USER" | "ADMIN";
 
 export type RegisterResponse = {
   id : string,
-  email : string,
-  displayName : string,
+  username : string,
   createdAt : string,
   role : Role,
 }
 
 export interface User  {
   id: string,
-  email: string,
-  displayName: string,
+  username: string,
   role: Role,
   createdAt: string,
   rootAlbumId: string

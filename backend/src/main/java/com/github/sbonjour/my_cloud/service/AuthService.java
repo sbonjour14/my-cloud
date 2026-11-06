@@ -3,7 +3,7 @@ package com.github.sbonjour.my_cloud.service;
 import com.github.sbonjour.my_cloud.dto.UserResponse;
 import com.github.sbonjour.my_cloud.entity.Album;
 import com.github.sbonjour.my_cloud.entity.User;
-import com.github.sbonjour.my_cloud.exception.EmailAlreadyUsedException;
+import com.github.sbonjour.my_cloud.exception.UsernameAlreadyUsedException;
 import com.github.sbonjour.my_cloud.exception.InvalidCredentialsException;
 import com.github.sbonjour.my_cloud.exception.InvalidInputException;
 import com.github.sbonjour.my_cloud.repository.UserRepository;
@@ -52,24 +52,22 @@ public class AuthService {
      * The password is validated and stored encoded, and a root album
      * is created for the user. Everything is done in a single transaction.
      *
-     * @param email       the email of the user, must not be already used
      * @param rawPassword the raw password, must respect the password rules
-     * @param displayName the display name of the user
+     * @param username the display name of the user
      * @return the public representation of the created user, with the id of their
      *         root album
-     * @throws EmailAlreadyUsedException if the email is already used
+     * @throws UsernameAlreadyUsedException if the username is already used
      * @throws InvalidInputException     if the password does not respect the rules
      */
     @Transactional
-    public UserResponse register(String email, String rawPassword, String displayName) {
-        if (userRepository.findByEmail(email).isPresent()) {
-            throw new EmailAlreadyUsedException("this email address is already used");
+    public UserResponse register(String rawPassword, String username) {
+        if (userRepository.findByUsername(username).isPresent()) {
+            throw new UsernameAlreadyUsedException("this username address is already used");
         }
         validatePassword(rawPassword);
 
         User newUser = User.builder()
-                .email(email)
-                .displayName(displayName)
+                .username(username)
                 .password(passwordEncoder.encode(rawPassword))
                 .build();
         User user;
@@ -77,7 +75,7 @@ public class AuthService {
         try {
             user = userRepository.saveAndFlush(newUser);
         } catch (DataIntegrityViolationException e) {
-            throw new EmailAlreadyUsedException("This email is already used");
+            throw new UsernameAlreadyUsedException("This username is already used");
         }
 
         Album root = albumService.createRootAlbum(user);
@@ -86,21 +84,21 @@ public class AuthService {
 
     /**
      * Authenticates a user and generates a JWT token.
-     * The same error is returned whether the email is unknown or the password
-     * is wrong, so the response does not reveal which emails are registered.
+     * The same error is returned whether the username is unknown or the password
+     * is wrong, so the response does not reveal which usernames are registered.
      *
-     * @param email       the email of the user
+     * @param username       the username of the user
      * @param rawPassword the raw password
      * @return the generated JWT token
-     * @throws InvalidCredentialsException if the email or the password is invalid
+     * @throws InvalidCredentialsException if the username or the password is invalid
      */
-    public String login(String email, String rawPassword) {
+    public String login(String username, String rawPassword) {
         User user = userRepository
-                .findByEmail(email)
-                .orElseThrow(() -> new InvalidCredentialsException("invalid email or password"));
+                .findByUsername(username)
+                .orElseThrow(() -> new InvalidCredentialsException("invalid username or password"));
 
         if (!passwordEncoder.matches(rawPassword, user.getPassword())) {
-            throw new InvalidCredentialsException("invalid email or password");
+            throw new InvalidCredentialsException("invalid username or password");
         }
 
         return jwtService.generateToken(user);

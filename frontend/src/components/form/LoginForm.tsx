@@ -73,7 +73,7 @@ export function LoginForm({
                                 <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
                                 </FieldSeparator>
                                 <Field>
-                                    <FieldLabel htmlFor="email">Email</FieldLabel>
+                                    <FieldLabel htmlFor="username">Username</FieldLabel>
                                     <InputGroup>
                                         <InputGroupAddon align={"inline-start"}>
                                             <Mail />
@@ -81,16 +81,16 @@ export function LoginForm({
                                         <InputGroupInput
                                             type="text"
                                             id="email"
-                                            placeholder="Enter your email"
-                                            {...register("email", {
-                                                required: "Email is required",
-                                                onChange: () => clearErrors("email"),
+                                            placeholder="Enter your username"
+                                            {...register("username", {
+                                                required: "Username is required",
+                                                onChange: () => clearErrors("username"),
                                             })}
-                                            aria-invalid={!!errors.email}
+                                            aria-invalid={!!errors.username}
                                             className="text-sm"
                                         />
                                     </InputGroup>
-                                    {!!errors.email && <FieldError>{errors.email?.message as string}</FieldError>}
+                                    {!!errors.username && <FieldError>{errors.username?.message as string}</FieldError>}
                                 </Field>
                                 <Field>
                                     <div className="flex items-center">

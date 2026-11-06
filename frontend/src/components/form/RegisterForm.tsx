@@ -8,7 +8,7 @@ import {
 
 import { useForm } from "react-hook-form";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "../ui/input-group";
-import { Eye, EyeOff, Mail, UserIcon } from "lucide-react";
+import { Eye, EyeOff, UserIcon } from "lucide-react";
 import { useState } from "react";
 import type { RegisterFormBody } from "@/types";
 import { Button } from "../ui/button";
@@ -17,8 +17,6 @@ import { registerUser } from "@/lib/http-api/auth";
 import axios from "axios";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { cn } from "@/lib/utils";
-
-const emailRegex: RegExp = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 interface RegisterFormValues extends RegisterFormBody {
     confirmPassword: string;
@@ -86,30 +84,6 @@ export function RegisterForm({
                     <form onSubmit={handleSubmit(onSubmit)} onChange={() => clearErrors("root")}>
                         <FieldGroup>
                             <Field>
-                                <FieldLabel htmlFor="email">Email</FieldLabel>
-                                <InputGroup>
-                                    <InputGroupAddon align={"inline-start"}>
-                                        <Mail />
-                                    </InputGroupAddon>
-                                    <InputGroupInput
-                                        type="text"
-                                        id="email"
-                                        placeholder="Enter your email"
-                                        {...register("email", {
-                                            required: "Email is required",
-                                            pattern: {
-                                                value: emailRegex,
-                                                message: "Invalid email format",
-                                            },
-                                            onChange: () => clearErrors("email"),
-                                        })}
-                                        aria-invalid={!!errors.email}
-                                    />
-                                </InputGroup>
-                                {!!errors.email && <FieldError>{errors.email?.message as string}</FieldError>}
-                            </Field>
-
-                            <Field>
                                 <FieldLabel htmlFor="username">Username</FieldLabel>
                                 <InputGroup>
                                     <InputGroupAddon align={"inline-start"}>
@@ -119,18 +93,18 @@ export function RegisterForm({
                                         type="text"
                                         id="username"
                                         placeholder="Enter your username"
-                                        {...register("displayName", {
+                                        {...register("username", {
                                             required: "Username is required",
                                             minLength: {
                                                 value: 3,
                                                 message: "Username must be at least 3 characters",
                                             },
-                                            onChange: () => clearErrors("displayName"),
+                                            onChange: () => clearErrors("username"),
                                         })}
-                                        aria-invalid={!!errors.displayName}
+                                        aria-invalid={!!errors.username}
                                     />
                                 </InputGroup>
-                                {!!errors.displayName && <FieldError>{errors.displayName?.message as string}</FieldError>}
+                                {!!errors.username && <FieldError>{errors.username?.message as string}</FieldError>}
                             </Field>
 
                             <Field>

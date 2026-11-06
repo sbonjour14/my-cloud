@@ -22,16 +22,14 @@ import lombok.extern.slf4j.Slf4j;
 @Configuration
 public class DataInitializer {
 
-    @Value("${root.email}")
-    private String rootEmail;
-    @Value("${root.displayName}")
-    private String rootDisplayName;
+    @Value("${root.username}")
+    private String rootUsername;
     @Value("${root.password}")
     private String rootPassword;
 
     /**
      * Creates the administrator user and their root album if no user exists
-     * with the configured email. Does nothing otherwise.
+     * with the configured username. Does nothing otherwise.
      *
      * @param userRepository  the user repository
      * @param albumService    the album service
@@ -42,17 +40,16 @@ public class DataInitializer {
      CommandLineRunner initUsers(UserRepository userRepository, AlbumService albumService,
              PasswordEncoder passwordEncoder) {
          return args -> {
-             if (userRepository.findByEmail(rootEmail).isPresent())
+             if (userRepository.findByUsername(rootUsername).isPresent())
                  return;
 
              User admin = userRepository.save(User.builder()
-                     .displayName(rootDisplayName)
-                     .email(rootEmail)
+                     .username(rootUsername)
                      .password(passwordEncoder.encode(rootPassword))
                      .role(Role.ADMIN)
                      .build());
              albumService.createRootAlbum(admin);
-             log.info("Administrator account created: {}", rootEmail);
+             log.info("Administrator account created: {}", rootUsername);
          };
      }
 }

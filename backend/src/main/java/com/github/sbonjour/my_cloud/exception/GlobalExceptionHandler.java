@@ -26,13 +26,13 @@ import java.util.stream.Collectors;
 public class GlobalExceptionHandler {
 
     /**
-     * Handles an email address that is already used by another account.
+     * Handles an username that is already used by another account.
      *
      * @param ex the exception thrown during registration
      * @return a ResponseEntity containing the error details and HTTP status 409
      */
-    @ExceptionHandler(EmailAlreadyUsedException.class)
-    public ResponseEntity<Map<String, Object>> handleEmailAlreadyUsed(EmailAlreadyUsedException ex) {
+    @ExceptionHandler(UsernameAlreadyUsedException.class)
+    public ResponseEntity<Map<String, Object>> handleEmailAlreadyUsed(UsernameAlreadyUsedException ex) {
         return buildResponse(HttpStatus.CONFLICT, ex.getMessage());
     }
 
@@ -49,7 +49,7 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Handles a login attempt with an invalid email or password.
+     * Handles a login attempt with an invalid username or password.
      *
      * @param ex the exception thrown during login
      * @return a ResponseEntity containing the error details and HTTP status 401

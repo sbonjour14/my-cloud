@@ -32,9 +32,8 @@ jwt:
   expiration: 604800000
 
 root:
-  email: ${ROOT_EMAIL}
   password: ${ROOT_PASSWORD}
-  displayName: ${ROOT_DISPLAYNAME}
+  username: ${ROOT_USERNAME}
 
 thumbnail:
   token:

@@ -24,7 +24,7 @@ import lombok.Setter;
 /**
  * Represents a user of the system.
  *
- * Each User has a unique email, a hashed password, and a display name.
+ * Each User has a unique username, and a hashed password.
  * Users can own media assets, create albums, and establish friendships
  * with other users. The role of the user determines their access level
  * within the application.
@@ -42,14 +42,11 @@ public class User {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(nullable = false, unique = true)
-    private String email;
-
     @Column(nullable = false)
     private String password;
 
-    @Column(nullable = false)
-    private String displayName;
+    @Column(nullable = false, unique = true)
+    private String username;
 
     @Builder.Default
     @Enumerated(EnumType.STRING)
