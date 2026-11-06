@@ -2,7 +2,7 @@ import UploadButton from "@/components/buttons/uploadButton";
 import { Gallery } from "@/components/gallery";
 import Header from "@/components/header/header";
 import { Spinner } from "@/components/ui/spinner";
-import UploadPanel from "@/components/upload/UploadPanel";
+import UploadPanel from "@/components/upload/upload-panel";
 import { useUser } from "@/hooks/useUser";
 import type { AlbumCrumb } from "@/types";
 import { useState } from "react";

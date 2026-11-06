@@ -21,7 +21,7 @@ export default function SelectionBar({ count, total, onToggleAll, onDelete, onCl
             className="z-20 shrink-0 overflow-hidden border-b bg-background"
         >
             <div className="flex h-12 items-center gap-3">
-                <div className="flex flex-row justify-end items-center border border-amber-200">
+                <div className="flex flex-row justify-end items-center">
                     <Button variant={"ghost"} onClick={onClose}>
                         <XIcon />
                     </Button>
@@ -32,7 +32,7 @@ export default function SelectionBar({ count, total, onToggleAll, onDelete, onCl
                     />
                 </div>
                 <span className="flex-1 font-medium">{count} selected</span>
-                <div className="flex flex-row justify-end border border-amber-200">
+                <div className="flex flex-row justify-end">
                     <Button variant="ghost" size="icon" onClick={onDelete}>
                         <TrashIcon />
                     </Button>
