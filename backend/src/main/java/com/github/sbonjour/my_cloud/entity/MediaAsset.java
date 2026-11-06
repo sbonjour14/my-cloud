@@ -60,6 +60,10 @@ public class MediaAsset {
     @Column(nullable = false, updatable = true)
     private Instant sortDate;
 
+    @Builder.Default
+    @Column
+    private Instant deletedAt = null;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private FileType fileType;

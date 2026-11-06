@@ -8,5 +8,6 @@ import com.github.sbonjour.my_cloud.entity.User;
 public record MediaAssetFilter(
     User owner,
     FileType fileType,
-    UUID albumId
+    UUID albumId,
+    boolean deleted
 ){}

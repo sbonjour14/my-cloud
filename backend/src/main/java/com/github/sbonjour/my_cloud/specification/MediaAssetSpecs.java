@@ -67,6 +67,22 @@ public class MediaAssetSpecs {
             return cb.exists(subquery);
         };
     }
+    
+    /**
+     * Matches media assets depending on whether they are in the trash.
+     *
+     * @param deleted {@code true} to match deleted assets (those with a non-null
+     *                {@code deletedAt}),
+     *                {@code false} to match active assets (those with a null
+     *                {@code deletedAt})
+     * @return the specification
+     */
+    public static Specification<MediaAsset> isDeleted(boolean deleted) {
+        if (deleted)
+            return (root, query, cb) -> cb.isNotNull(root.get("deletedAt"));
+        return (root, query, cb) -> cb.isNull(root.get("deletedAt"));
+    }
+
 
     /**
      * Builds a specification combining all the criteria of a filter:
@@ -79,6 +95,7 @@ public class MediaAssetSpecs {
         return Specification.allOf(
                 hasOwner(filter.owner()),
                 inAlbum(filter.albumId(), filter.owner()),
-                hasFileType(filter.fileType()));
+                hasFileType(filter.fileType()),
+                isDeleted(filter.deleted()));
     }
 }

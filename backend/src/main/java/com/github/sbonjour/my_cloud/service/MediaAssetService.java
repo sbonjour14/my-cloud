@@ -246,10 +246,10 @@ public class MediaAssetService {
     public MediaAssetWindow getScroll(String cursor, int size, boolean asc, User user, FileType type, UUID albumId) {
         MediaAssetFilter filter;
         if (albumId == null)
-            filter = new MediaAssetFilter(user, type, albumService.getRootAlbum(user).getId());
+            filter = new MediaAssetFilter(user, type, albumService.getRootAlbum(user).getId(), false);
         else {
             albumService.checkAlbumValid(albumId, user);
-            filter = new MediaAssetFilter(user, type, albumId);
+            filter = new MediaAssetFilter(user, type, albumId, false);
         }
 
         Sort sort = asc
@@ -280,7 +280,7 @@ public class MediaAssetService {
      * @return the media assets of the album
      */
     public List<MediaAsset> getFromAlbum(Album a, User owner) {
-        MediaAssetFilter filter = new MediaAssetFilter(owner, null, a.getId());
+        MediaAssetFilter filter = new MediaAssetFilter(owner, null, a.getId(), false);
         Specification<MediaAsset> spec = MediaAssetSpecs.fromFilter(filter);
 
         return mediaAssetRepository.findAll(spec);
