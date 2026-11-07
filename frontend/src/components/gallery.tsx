@@ -46,6 +46,7 @@ export function Gallery({ currentAlbum, path, onOpenAlbum, onNavigate, onRoot }:
     const setIsSelectionMode = useSelect(s => s.setSelectionMode);
     const clearSelection = useSelect(s => s.close)
     const setVisibleIds = useSelect(s => s.setVisibleIds);
+    console.log("Current album: ", currentAlbum);
 
 
     const params: ScrollParams = {
@@ -74,9 +75,12 @@ export function Gallery({ currentAlbum, path, onOpenAlbum, onNavigate, onRoot }:
 
     useEffect(() => {
         parentRef.current?.scrollTo({ top: 0 });   
-        close();
+        clearSelection();
+    }, [currentAlbum]);
+
+    useEffect(() => {
         setVisibleIds(items.map(ma => ma.id));
-    }, [currentAlbum, items]);
+    }, [items]);
 
     const virtualizer = useVirtualizer({
         count: rowCount,
@@ -162,7 +166,7 @@ export function Gallery({ currentAlbum, path, onOpenAlbum, onNavigate, onRoot }:
                         {albums.map((a) => (
                             <div
                                 key={a.id}
-                                className="flex bg-muted relative items-center gap-3 rounded-xl border px-4 py-3 text-left transition "
+                                className="cursor-pointer flex bg-muted relative items-center gap-3 rounded-xl border px-4 py-3 text-left transition "
                                 onClick={() => onOpenAlbum({ id: a.id, label: a.name })}
                             >
                                 <FolderIcon className="size-6 shrink-0" />
