@@ -13,6 +13,7 @@ import { Button } from "./ui/button";
 import { useDeleteAlbum } from "@/hooks/album/useDeleteAlbum";
 import type { AlbumSummary } from "@/types/album";
 import { useSelect } from "@/stores/SelectionStore";
+import { useShallow } from "zustand/react/shallow";
 
 
 
@@ -36,14 +37,14 @@ type GalleryProps = {
 
 export function Gallery({ currentAlbum, path, onOpenAlbum, onNavigate, onRoot }: GalleryProps) {
 
-    const selected = useSelect(s => s.selected);
-    const toggle = useSelect(s => s.toggle);
-    const isSelectionMode = useSelect(s => s.isSelectionMode);
-    const setIsSelectionMode = useSelect(s => s.setSelectionMode);
-    const clearSelection = useSelect(s => s.close)
-    const setVisibleIds = useSelect(s => s.setVisibleIds);
-    console.log("Current album: ", currentAlbum);
-
+    const { selected, toggle, isSelectionMode, setIsSelectionMode, clearSelection, setVisibleIds } = useSelect(useShallow(s => ({
+        selected: s.selected,
+        toggle: s.toggle,
+        isSelectionMode: s.isSelectionMode,
+        setIsSelectionMode: s.setSelectionMode,
+        clearSelection: s.close,
+        setVisibleIds: s.setVisibleIds
+    })));
 
     const params: ScrollParams = {
         order: "ASC",
