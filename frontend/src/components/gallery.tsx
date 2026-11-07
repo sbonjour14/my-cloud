@@ -15,6 +15,7 @@ import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbP
 import { Button } from "./ui/button";
 import { useDeleteAlbum } from "@/hooks/album/useDeleteAlbum";
 import type { AlbumSummary } from "@/types/album";
+import { useSelect } from "@/stores/SelectionStore";
 
 
 
@@ -37,14 +38,16 @@ type GalleryProps = {
 };
 
 export function Gallery({ currentAlbum, path, onOpenAlbum, onNavigate, onRoot }: GalleryProps) {
-    const [selected, setSelected] = useState<Set<string>>(new Set());
-    const [isSelectionMode, setIsSelectonMode] = useState<boolean>(false);
-    const toggle = (id: string) => setSelected((prev) => {
-        const next = new Set(prev);
-        if (next.has(id)) next.delete(id);
-        else next.add(id);
-        return next;
-    });
+
+    const selected = useSelect(s => s.selected);
+    const toggleAll = useSelect(s => s.toggleAll);
+    const toggle = useSelect(s => s.toggle);
+    const isSelectionMode = useSelect(s => s.isSelectionMode);
+    const setIsSelectionMode = useSelect(s => s.setSelectionMode);
+    const clearSelection = useSelect(s => s.close)
+    const setVisibleIds = useSelect(s => s.setVisibleIds);
+
+
     const params: ScrollParams = {
         order: "ASC",
         size: 30,
@@ -55,15 +58,10 @@ export function Gallery({ currentAlbum, path, onOpenAlbum, onNavigate, onRoot }:
     const { ref, columns } = useGridColumns();
 
     const { data, hasNextPage, fetchNextPage, isFetchingNextPage, status, error } = useInfiniteMediaAssets(params);
-    const allIds = data?.pages.flatMap((p) => p.items.map((i) => i.id)) ?? [];
-    const toggleAll = () =>
-        setSelected(selected.size === allIds.length ? new Set() : new Set(allIds));
 
     const { data: albums } = useAlbum(currentAlbum);
     const items = useMemo(() => data?.pages.flatMap((page) => page.items) ?? [], [data]);
     const rowCount = Math.ceil(items.length / columns);
-
-    const unselectAll = () => setSelected(new Set())
 
     const { deleteAsset } = useDeleteMediaAsset();
     const { mutateAsync: deleteAlbum, isPending, variables } = useDeleteAlbum();
@@ -71,20 +69,15 @@ export function Gallery({ currentAlbum, path, onOpenAlbum, onNavigate, onRoot }:
 
     useEffect(() => {
         if (selected.size > 0)
-            setIsSelectonMode(true);
-
+            setIsSelectionMode(true);
     }, [selected]);
 
     useEffect(() => {
-        parentRef.current?.scrollTo({ top: 0 });
-        setSelected(new Set());
-        setIsSelectonMode(false);
-    }, [currentAlbum]);
+        parentRef.current?.scrollTo({ top: 0 });   
+        close();
+        setVisibleIds(items.map(ma => ma.id));
+    }, [currentAlbum, items]);
 
-    const onClose = () => {
-        unselectAll();
-        setIsSelectonMode(false);
-    }
     const virtualizer = useVirtualizer({
         count: rowCount,
         getScrollElement: () => parentRef.current,
@@ -153,14 +146,13 @@ export function Gallery({ currentAlbum, path, onOpenAlbum, onNavigate, onRoot }:
             <AnimatePresence>
                 {isSelectionMode && <SelectionBar
                     count={selected.size}
-                    total={allIds.length}
+                    total={items.length}
                     onToggleAll={toggleAll}
                     onDelete={() => {
                         selected.forEach((id) => deleteAsset({ id: id, albumId: currentAlbum }));
-                        setSelected(new Set())
-                        setIsSelectonMode(false);
+                        clearSelection();
                     }}
-                    onClose={onClose}
+                    onClose={clearSelection}
                 />}
             </AnimatePresence>
             <div ref={ref} className="w-full h-full px-1">
