@@ -5,7 +5,7 @@ import { cn } from "cn";
 import { CreateAlbumDialog } from "../dialogs/create-album-dialog";
 import { useUploadStore } from "@/stores/UploadStore";
 
-export default function UploadButton({albumId, className }: {albumId?:string, className?: string }) {
+export default function UploadButton({ albumId, className }: { albumId?: string, className?: string }) {
     const upload = useUploadStore(s => s.upload);
     const [open, setOpen] = useState(false);
     const [openDialog, setOpenDialog] = useState(false);
@@ -33,17 +33,17 @@ export default function UploadButton({albumId, className }: {albumId?:string, cl
         setOpen(false);
     };
 
-    const handleFileClick = (e:React.MouseEvent) => {
+    const handleFileClick = (e: React.MouseEvent) => {
         e.preventDefault();
         inputref.current?.click();
     }
 
     const itemClass = () =>
         cn(
-            "flex items-center gap-3 transition-all duration-300 ease-out",
+            "flex origin-bottom-right items-center gap-3 transition-all duration-300 ease-out",
             open
                 ? "translate-y-0 scale-100 opacity-100"
-                : "pointer-events-none invisible absolute bottom-0 right-0 translate-y-4 scale-75 opacity-0"
+                : "pointer-events-none translate-y-4 scale-75 opacity-0"
         );
 
     return (
@@ -57,39 +57,35 @@ export default function UploadButton({albumId, className }: {albumId?:string, cl
                 className="hidden"
             />
 
-            <div ref={wrapperRef} className={cn("z-50 flex flex-col items-end gap-3", className)}>
-                <div
-                    className={itemClass()}
-                    style={{ transitionDelay: open ? "70ms" : "0ms" }}
-                >
-                    <span className="rounded-full border bg-background/80 px-3 py-1.5 text-sm font-medium shadow-lg backdrop-blur">
-                        Album
-                    </span>
-                    <Button
-                        variant="default"
-                        tabIndex={open ? 0 : -1}
-                        className="size-12 rounded-2xl shadow-lg shadow-primary/30 transition-transform hover:scale-110 active:scale-95"
-                        onClick={() => setOpenDialog(true)}
-                    >
-                        <FolderPlusIcon className="size-5!" />
-                    </Button>
-                </div>
+            <div ref={wrapperRef} className={cn("relative z-50 flex flex-col items-end", className)}>
+                <div className="absolute bottom-full right-0 mb-3 flex flex-col items-end gap-3">
+                    <div className={itemClass()} style={{ transitionDelay: open ? "70ms" : "0ms" }}>
+                        <span className="rounded-full border bg-background/80 px-3 py-1.5 text-sm font-medium shadow-lg backdrop-blur">
+                            Album
+                        </span>
+                        <Button
+                            variant="default"
+                            tabIndex={open ? 0 : -1}
+                            className="size-12 rounded-2xl shadow-lg shadow-primary/30 transition-transform hover:scale-110 active:scale-95"
+                            onClick={() => setOpenDialog(true)}
+                        >
+                            <FolderPlusIcon className="size-5!" />
+                        </Button>
+                    </div>
 
-                <div
-                    className={itemClass()}
-                    style={{ transitionDelay: open ? "0ms" : "0ms" }}
-                >
-                    <span className="rounded-full border bg-background/80 px-3 py-1.5 text-sm font-medium shadow-lg backdrop-blur">
-                        Images/Videos
-                    </span>
-                    <Button
-                        variant="default"
-                        tabIndex={open ? 0 : -1}
-                        onClick={handleFileClick}
-                        className="size-12 rounded-2xl shadow-lg shadow-primary/30 transition-transform hover:scale-110 active:scale-95"
-                    >
-                        <ImagesIcon className="size-5!" />
-                    </Button>
+                    <div className={itemClass()}>
+                        <span className="rounded-full border bg-background/80 px-3 py-1.5 text-sm font-medium shadow-lg backdrop-blur">
+                            Images Videos
+                        </span>
+                        <Button
+                            variant="default"
+                            tabIndex={open ? 0 : -1}
+                            onClick={handleFileClick}
+                            className="size-12 rounded-2xl shadow-lg shadow-primary/30 transition-transform hover:scale-110 active:scale-95"
+                        >
+                            <ImagesIcon className="size-5!" />
+                        </Button>
+                    </div>
                 </div>
 
                 <Button
@@ -105,7 +101,7 @@ export default function UploadButton({albumId, className }: {albumId?:string, cl
                     />
                 </Button>
             </div>
-            <CreateAlbumDialog albumId={albumId} open={openDialog} onOpenChange={setOpenDialog} onCreate={() => setOpen(false)}/>
+            <CreateAlbumDialog albumId={albumId} open={openDialog} onOpenChange={setOpenDialog} onCreate={() => setOpen(false)} />
         </>
     );
 }
