@@ -8,9 +8,6 @@ import { FolderIcon, TrashIcon } from "lucide-react";
 import { Fragment, useEffect, useMemo, useRef} from "react";
 import MediaAssetCard from "./media-asset/media-asset-card";
 import { Spinner } from "./ui/spinner";
-import { useDeleteMediaAsset } from "@/hooks/mediaAsset";
-import { AnimatePresence } from "motion/react";
-import SelectionBar from "./selection-bar";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "./ui/breadcrumb";
 import { Button } from "./ui/button";
 import { useDeleteAlbum } from "@/hooks/album/useDeleteAlbum";
@@ -40,7 +37,6 @@ type GalleryProps = {
 export function Gallery({ currentAlbum, path, onOpenAlbum, onNavigate, onRoot }: GalleryProps) {
 
     const selected = useSelect(s => s.selected);
-    const toggleAll = useSelect(s => s.toggleAll);
     const toggle = useSelect(s => s.toggle);
     const isSelectionMode = useSelect(s => s.isSelectionMode);
     const setIsSelectionMode = useSelect(s => s.setSelectionMode);
@@ -64,7 +60,6 @@ export function Gallery({ currentAlbum, path, onOpenAlbum, onNavigate, onRoot }:
     const items = useMemo(() => data?.pages.flatMap((page) => page.items) ?? [], [data]);
     const rowCount = Math.ceil(items.length / columns);
 
-    const { deleteAsset } = useDeleteMediaAsset();
     const { mutateAsync: deleteAlbum, isPending, variables } = useDeleteAlbum();
 
 
@@ -147,18 +142,6 @@ export function Gallery({ currentAlbum, path, onOpenAlbum, onNavigate, onRoot }:
                     </BreadcrumbList>
                 </Breadcrumb>
             </div>
-            <AnimatePresence>
-                {isSelectionMode && <SelectionBar
-                    count={selected.size}
-                    total={items.length}
-                    onToggleAll={toggleAll}
-                    onDelete={() => {
-                        selected.forEach((id) => deleteAsset({ id: id, albumId: currentAlbum }));
-                        clearSelection();
-                    }}
-                    onClose={clearSelection}
-                />}
-            </AnimatePresence>
             <div ref={ref} className="w-full h-full px-1">
 
                 <div ref={parentRef} className="h-full overflow-auto">

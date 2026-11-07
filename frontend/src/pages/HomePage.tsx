@@ -1,7 +1,6 @@
 import UploadButton from "@/components/buttons/uploadButton";
 import { Gallery } from "@/components/gallery";
 import Header from "@/components/header/header";
-import { Spinner } from "@/components/ui/spinner";
 import UploadPanel from "@/components/upload/upload-panel";
 import { useUser } from "@/hooks/useUser";
 import type { AlbumCrumb } from "@/types";
@@ -11,7 +10,7 @@ export function HomePage() {
 	const { data: user, isLoading } = useUser();
 	const [subPath, setSubPath] = useState<AlbumCrumb[]>([]);
 
-	if (isLoading || !user) return <Spinner />;
+	if (isLoading || !user) return null;
 
 	const rootAlbumId = user.rootAlbumId!;
 	const currentAlbum = subPath.at(-1)?.id ?? rootAlbumId;
