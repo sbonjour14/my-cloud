@@ -47,7 +47,7 @@ export function Gallery({ currentAlbum, path, onOpenAlbum, onNavigate, onRoot }:
     })));
 
     const params: ScrollParams = {
-        order: "ASC",
+        order: "DESC",
         size: 30,
         albumId: currentAlbum,
     };
@@ -55,14 +55,15 @@ export function Gallery({ currentAlbum, path, onOpenAlbum, onNavigate, onRoot }:
     const parentRef = useRef<HTMLDivElement>(null);
     const { ref, columns } = useGridColumns();
 
-    const { data, hasNextPage, fetchNextPage, isFetchingNextPage, status, error } = useInfiniteMediaAssets(params);
+    const { data, hasNextPage, fetchNextPage, isFetchingNextPage, status, error, isPlaceholderData } = useInfiniteMediaAssets(params);
 
-    const { data: albums } = useAlbum(currentAlbum);
+    const { data: albums, isPlaceholderData: isPlaceholderDataAlbum } = useAlbum(currentAlbum);
     const items = useMemo(() => data?.pages.flatMap((page) => page.items) ?? [], [data]);
     const rowCount = Math.ceil(items.length / columns);
 
     const { mutateAsync: deleteAlbum, isPending, variables } = useDeleteAlbum();
 
+    const isTransitioning = isPlaceholderData || isPlaceholderDataAlbum;
 
     useEffect(() => {
         if (selected.size > 0)
@@ -70,11 +71,13 @@ export function Gallery({ currentAlbum, path, onOpenAlbum, onNavigate, onRoot }:
     }, [selected]);
 
     useEffect(() => {
+        if(isTransitioning) return;
         parentRef.current?.scrollTo({ top: 0 });   
         clearSelection();
-    }, [currentAlbum]);
+    }, [currentAlbum, isTransitioning]);
 
     useEffect(() => {
+        if(isTransitioning) return;
         setVisibleIds(items.map(ma => ma.id));
     }, [items]);
 
@@ -145,7 +148,7 @@ export function Gallery({ currentAlbum, path, onOpenAlbum, onNavigate, onRoot }:
             </div>
             <div ref={ref} className="w-full h-full px-1">
 
-                <div ref={parentRef} className="h-full overflow-auto">
+                <div ref={parentRef} className={cn("h-full overflow-auto transition-opacity", isTransitioning && "opacity-50 pointer-events-none")}>
                     {albums && albums.length > 0 && <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-3 p-4">
                         {albums.map((a) => (
                             <div
