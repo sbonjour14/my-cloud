@@ -5,7 +5,7 @@ import type { AlbumCrumb, ScrollParams } from "@/types";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { cn } from "cn";
 import { FolderIcon, TrashIcon } from "lucide-react";
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef} from "react";
 import MediaAssetCard from "./media-asset/media-asset-card";
 import { Spinner } from "./ui/spinner";
 import { useDeleteMediaAsset } from "@/hooks/mediaAsset";
