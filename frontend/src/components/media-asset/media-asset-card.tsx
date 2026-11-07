@@ -5,10 +5,10 @@ import { useState } from "react";
 import { useLongPress } from "@/hooks/useLongPress";
 import { cn } from "cn";
 import { Checkbox } from "../ui/checkbox";
-import {AnimatePresence, motion} from "motion/react"
+import { AnimatePresence, motion } from "motion/react"
 import { Skeleton } from "../ui/skeleton";
 
-export default function MediaAssetCard({ ma, isSelectionMode, isSelected, toggleSelected }: { ma: MediaAssetSummary, isSelectionMode: boolean, isSelected: boolean, toggleSelected: (id:string) => void }) {
+export default function MediaAssetCard({ ma, isSelectionMode, isSelected, toggleSelected }: { ma: MediaAssetSummary, isSelectionMode: boolean, isSelected: boolean, toggleSelected: (id: string) => void }) {
     const TypeIcon = ma.type === "VIDEO" ? Video : ImageIcon;
 
     const [loaded, setLoaded] = useState(false);
@@ -19,32 +19,31 @@ export default function MediaAssetCard({ ma, isSelectionMode, isSelected, toggle
 
     const longPress = useLongPress({
         onLongPress: () => toggleSelected(ma.id),
-        onClick: (e) => {e.stopPropagation(); if(isSelectionMode) toggleSelected(ma.id)},
+        onClick: (e) => { e.stopPropagation(); if (isSelectionMode) toggleSelected(ma.id) },
         delay: 300
     });
 
-
     return (
-            <Card {...longPress} className="group w-full min-w-0 cursor-pointer gap-0 p-0! rounded-none select-none [-webkit-touch-callout:none]" >
-                <CardContent className="p-0! ring-0! border-0!">
-
-                    <div className="aspect-square w-full overflow-hidden bg-card relative">
-                        <div className="flex items-start gap-2.5 px-1 py-1.5 sm:h-16 sm:py-2 bg-transparent absolute top-0 left-0 z-30">
+        <Card
+            {...longPress}
+            className="group w-full min-w-0 cursor-pointer gap-0 rounded-none border-0 p-0! shadow-none ring-0! select-none [-webkit-touch-callout:none]"
+        >
+            <CardContent className="border-0! p-0! ring-0!">
+                <div className="relative aspect-square w-full overflow-hidden bg-background">
+                    <div className="absolute top-0 left-0 z-30 flex items-start gap-2.5 bg-transparent px-1 py-1.5 sm:h-16 sm:py-2">
                         <AnimatePresence>
-
-                            {isSelectionMode &&
+                            {isSelectionMode && (
                                 <motion.div
                                     initial={{ opacity: 0 }}
                                     animate={{ opacity: 1 }}
-                                    exit={{ opacity: 0}}
+                                    exit={{ opacity: 0 }}
                                     transition={{ duration: 0.3 }}
                                 >
-                                    <Checkbox checked={isSelected} onCheckedChange={() => toggleSelected(ma.id)} />
-
+                                    <Checkbox checked={isSelected} className={"pointer-events-none"}/>
                                 </motion.div>
-                            }
+                            )}
                         </AnimatePresence>
-                        </div>
+                    </div>
                     {ma.hasThumbnail ? (
                         <>
                             {!loaded && <Skeleton className="absolute inset-0 size-full rounded-none" />}
@@ -56,7 +55,7 @@ export default function MediaAssetCard({ ma, isSelectionMode, isSelected, toggle
                                 className={cn(
                                     "size-full object-cover transition duration-300",
                                     loaded ? "opacity-100" : "opacity-0",
-                                    isSelectionMode ? "rounded scale-90 group-hover:scale-90" : "group-hover:scale-105"
+                                    isSelectionMode ? "scale-90 rounded group-hover:scale-90" : "group-hover:scale-105"
                                 )}
                             />
                         </>
@@ -65,8 +64,8 @@ export default function MediaAssetCard({ ma, isSelectionMode, isSelected, toggle
                             <TypeIcon className="size-1/4 text-muted-foreground/40" strokeWidth={1.25} />
                         </div>
                     )}
-                    </div>
-                </CardContent>
-            </Card>
+                </div>
+            </CardContent>
+        </Card>
     );
 }

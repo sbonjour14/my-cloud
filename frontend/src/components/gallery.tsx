@@ -5,16 +5,14 @@ import type { AlbumCrumb, ScrollParams } from "@/types";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { cn } from "cn";
 import { FolderIcon, TrashIcon } from "lucide-react";
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef} from "react";
 import MediaAssetCard from "./media-asset/media-asset-card";
 import { Spinner } from "./ui/spinner";
-import { useDeleteMediaAsset } from "@/hooks/mediaAsset";
-import { AnimatePresence } from "motion/react";
-import SelectionBar from "./selection-bar";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "./ui/breadcrumb";
 import { Button } from "./ui/button";
 import { useDeleteAlbum } from "@/hooks/album/useDeleteAlbum";
 import type { AlbumSummary } from "@/types/album";
+import { useSelect } from "@/stores/SelectionStore";
 
 
 
@@ -37,14 +35,16 @@ type GalleryProps = {
 };
 
 export function Gallery({ currentAlbum, path, onOpenAlbum, onNavigate, onRoot }: GalleryProps) {
-    const [selected, setSelected] = useState<Set<string>>(new Set());
-    const [isSelectionMode, setIsSelectonMode] = useState<boolean>(false);
-    const toggle = (id: string) => setSelected((prev) => {
-        const next = new Set(prev);
-        if (next.has(id)) next.delete(id);
-        else next.add(id);
-        return next;
-    });
+
+    const selected = useSelect(s => s.selected);
+    const toggle = useSelect(s => s.toggle);
+    const isSelectionMode = useSelect(s => s.isSelectionMode);
+    const setIsSelectionMode = useSelect(s => s.setSelectionMode);
+    const clearSelection = useSelect(s => s.close)
+    const setVisibleIds = useSelect(s => s.setVisibleIds);
+    console.log("Current album: ", currentAlbum);
+
+
     const params: ScrollParams = {
         order: "ASC",
         size: 30,
@@ -55,36 +55,28 @@ export function Gallery({ currentAlbum, path, onOpenAlbum, onNavigate, onRoot }:
     const { ref, columns } = useGridColumns();
 
     const { data, hasNextPage, fetchNextPage, isFetchingNextPage, status, error } = useInfiniteMediaAssets(params);
-    const allIds = data?.pages.flatMap((p) => p.items.map((i) => i.id)) ?? [];
-    const toggleAll = () =>
-        setSelected(selected.size === allIds.length ? new Set() : new Set(allIds));
 
     const { data: albums } = useAlbum(currentAlbum);
     const items = useMemo(() => data?.pages.flatMap((page) => page.items) ?? [], [data]);
     const rowCount = Math.ceil(items.length / columns);
 
-    const unselectAll = () => setSelected(new Set())
-
-    const { deleteAsset } = useDeleteMediaAsset();
     const { mutateAsync: deleteAlbum, isPending, variables } = useDeleteAlbum();
 
 
     useEffect(() => {
         if (selected.size > 0)
-            setIsSelectonMode(true);
-
+            setIsSelectionMode(true);
     }, [selected]);
 
     useEffect(() => {
-        parentRef.current?.scrollTo({ top: 0 });
-        setSelected(new Set());
-        setIsSelectonMode(false);
+        parentRef.current?.scrollTo({ top: 0 });   
+        clearSelection();
     }, [currentAlbum]);
 
-    const onClose = () => {
-        unselectAll();
-        setIsSelectonMode(false);
-    }
+    useEffect(() => {
+        setVisibleIds(items.map(ma => ma.id));
+    }, [items]);
+
     const virtualizer = useVirtualizer({
         count: rowCount,
         getScrollElement: () => parentRef.current,
@@ -150,19 +142,6 @@ export function Gallery({ currentAlbum, path, onOpenAlbum, onNavigate, onRoot }:
                     </BreadcrumbList>
                 </Breadcrumb>
             </div>
-            <AnimatePresence>
-                {isSelectionMode && <SelectionBar
-                    count={selected.size}
-                    total={allIds.length}
-                    onToggleAll={toggleAll}
-                    onDelete={() => {
-                        selected.forEach((id) => deleteAsset({ id: id, albumId: currentAlbum }));
-                        setSelected(new Set())
-                        setIsSelectonMode(false);
-                    }}
-                    onClose={onClose}
-                />}
-            </AnimatePresence>
             <div ref={ref} className="w-full h-full px-1">
 
                 <div ref={parentRef} className="h-full overflow-auto">
@@ -170,7 +149,7 @@ export function Gallery({ currentAlbum, path, onOpenAlbum, onNavigate, onRoot }:
                         {albums.map((a) => (
                             <div
                                 key={a.id}
-                                className="flex bg-muted relative items-center gap-3 rounded-xl border px-4 py-3 text-left transition "
+                                className="cursor-pointer flex bg-muted relative items-center gap-3 rounded-xl border px-4 py-3 text-left transition "
                                 onClick={() => onOpenAlbum({ id: a.id, label: a.name })}
                             >
                                 <FolderIcon className="size-6 shrink-0" />

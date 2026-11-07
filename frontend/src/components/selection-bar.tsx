@@ -2,42 +2,45 @@ import { motion } from "motion/react";
 import { TrashIcon, XIcon, } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { useShallow } from "zustand/react/shallow"
+import { useSelect } from "@/stores/SelectionStore";
+import { useDeleteMediaAsset } from "@/hooks/mediaAsset";
 
-export default function SelectionBar({ count, total, onToggleAll, onDelete, onClose }: {
-    count: number;
-    total: number;
-    onToggleAll: () => void;
-    onDelete: () => void;
-    onClose: () => void
-}) {
+export default function SelectionBar({ currentAlbum }: { currentAlbum?: string }) {
+    const { selected, visibles, toggleAll, closeSelectBar } = useSelect(useShallow(s => ({ selected: s.selected, visibles: s.visibleIds, toggleAll: s.toggleAll, closeSelectBar: s.close })))
+    const total = visibles.length;
+    const count = selected.size;
     const allSelected = total > 0 && count === total;
+
+    const { deleteAsset } = useDeleteMediaAsset();
+    const onDelete = () => {
+        selected.forEach(id => deleteAsset({ id, albumId: currentAlbum }))
+        closeSelectBar();
+    }
     return (
         <motion.div
-            key="selection-bar"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="z-20 shrink-0 overflow-hidden border-b bg-background"
+            className="h-full w-full bg-background"
         >
-            <div className="flex h-12 items-center gap-3">
-                <div className="flex flex-row justify-end items-center">
-                    <Button variant={"ghost"} onClick={onClose}>
+            <div className="flex h-full items-center gap-3 px-4">
+                <div className="flex flex-row items-center">
+                    <Button variant="ghost" size="icon" onClick={closeSelectBar}>
                         <XIcon />
                     </Button>
                     <Checkbox
                         checked={allSelected}
-                        indeterminate={!allSelected}
-                        onCheckedChange={onToggleAll}
+                        indeterminate={count > 0 && !allSelected}
+                        onCheckedChange={toggleAll}
                     />
                 </div>
                 <span className="flex-1 font-medium">{count} selected</span>
-                <div className="flex flex-row justify-end">
-                    <Button variant="ghost" size="icon" onClick={onDelete}>
-                        <TrashIcon />
-                    </Button>
-                </div>
+                <Button variant="ghost" size="icon" onClick={onDelete}>
+                    <TrashIcon />
+                </Button>
             </div>
         </motion.div>
-    );
-}
+    )
+};
