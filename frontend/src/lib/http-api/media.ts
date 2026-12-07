@@ -38,3 +38,8 @@ export async function getScroll(p: ScrollParams) : Promise<Scroll<MediaAssetSumm
 	return data;
 
 }
+
+export async function getMediaAsset(id: string): Promise<MediaAsset> {
+  const { data } = await api.get<MediaAsset>(`/media-assets/${id}`);
+  return data;
+}

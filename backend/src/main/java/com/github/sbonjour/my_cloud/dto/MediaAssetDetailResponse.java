@@ -38,7 +38,7 @@ public record MediaAssetDetailResponse(
         return new MediaAssetDetailResponse(
                 mediaAsset.getId(),
                 mediaAsset.getFilename(),
-                "/media/" + mediaAsset.getId(),
+                "/media/" + mediaAsset.getId() + "." + mediaAsset.getStoredFile().getMediaType().split("/")[1],
                 "/media/" + mediaAsset.getId() + "/thumbnail",
                 mediaAsset.getCreatedAt(),
                 mediaAsset.getTakenAt(),

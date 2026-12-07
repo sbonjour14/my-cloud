@@ -39,6 +39,7 @@ export interface MediaAssetSummary {
   takenAt: string,
   hasThumbnail: boolean,
   type: FileType
+  mediaType: string
 }
 
 export type ByteRange = {

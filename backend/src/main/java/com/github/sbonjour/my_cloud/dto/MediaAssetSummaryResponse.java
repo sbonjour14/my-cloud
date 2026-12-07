@@ -19,6 +19,7 @@ import com.github.sbonjour.my_cloud.entity.MediaAsset;
 public record MediaAssetSummaryResponse(
         UUID id,
         FileType type,
+        String mediaType,
         boolean hasThumbnail,
         Instant takenAt) {
 
@@ -29,7 +30,7 @@ public record MediaAssetSummaryResponse(
      * @return the summary representation of the media asset
      */
     public static MediaAssetSummaryResponse fromEntity(MediaAsset ma) {
-        return new MediaAssetSummaryResponse(ma.getId(), ma.getFileType(), ma.getStoredFile().isHasThumbnail(),
+        return new MediaAssetSummaryResponse(ma.getId(), ma.getFileType(), ma.getStoredFile().getMediaType(), ma.getStoredFile().isHasThumbnail(),
                 ma.getSortDate());
     }
 }

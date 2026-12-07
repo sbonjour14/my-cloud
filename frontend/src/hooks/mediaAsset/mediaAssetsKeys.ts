@@ -20,4 +20,6 @@ export const mediaAssetsKeys = {
   lists: () => [MA, "LIST"] as const,
   album: (type?: FileType, albumId?: string) =>
     [MA, "LIST", type ?? "ALL", albumId ?? null] as const,
+  details: () => [MA, "DETAIL"] as const,
+  detail: (id: string) => [MA, "DETAIL", id] as const,
 };
