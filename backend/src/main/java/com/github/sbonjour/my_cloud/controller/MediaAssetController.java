@@ -2,9 +2,11 @@ package com.github.sbonjour.my_cloud.controller;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
+import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -78,6 +80,7 @@ public class MediaAssetController {
 
         return ResponseEntity
                 .ok()
+                .cacheControl(CacheControl.maxAge(365, TimeUnit.DAYS).cachePrivate().immutable())
                 .contentType(MediaType.parseMediaType(mediaAsset.getStoredFile().getMediaType()))
                 .body(file);
     }
@@ -103,6 +106,7 @@ public class MediaAssetController {
 
         return ResponseEntity
                 .ok()
+                .cacheControl(CacheControl.maxAge(365, TimeUnit.DAYS).cachePrivate().immutable())
                 .contentType(MediaType.parseMediaType("image/webp"))
                 .body(file);
     }

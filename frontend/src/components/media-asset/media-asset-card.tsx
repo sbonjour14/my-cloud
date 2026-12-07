@@ -39,6 +39,11 @@ export default function MediaAssetCard({ ma, isSelectionMode, isSelected, toggle
         >
             <CardContent className="border-0! p-0! ring-0!">
                 <div className="relative aspect-square w-full overflow-hidden bg-background">
+                    {ma.type === "VIDEO" && ma.hasThumbnail && (
+                        <div className="pointer-events-none absolute right-1 bottom-1 z-20 flex items-center rounded-full bg-black/60 p-1 text-white">
+                            <Video className="size-3.5" />
+                        </div>
+                    )}
                     <div className="absolute top-0 left-0 z-30 flex items-start gap-2.5 bg-transparent px-1 py-1.5 sm:h-16 sm:py-2">
                         <AnimatePresence>
                             {isSelectionMode && (

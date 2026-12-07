@@ -22,7 +22,12 @@ export default function MediaAssetPage() {
                     <ArrowLeftIcon />
                 </Button>
                 <span className="truncate text-sm font-medium">{ma.filename}</span>
-                <Button variant="ghost" size="icon" render={<a href={fileUrl(ma.url)} download={ma.filename} />}>
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    nativeButton={false}
+                    render={<a href={fileUrl(ma.url)} download={ma.filename} />}
+                >
                     <DownloadIcon />
                 </Button>
             </div>
