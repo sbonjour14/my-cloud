@@ -9,11 +9,10 @@ import { Fragment, useEffect, useMemo, useRef} from "react";
 import MediaAssetCard from "./media-asset/media-asset-card";
 import { Spinner } from "./ui/spinner";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "./ui/breadcrumb";
-import { Button } from "./ui/button";
 import { useDeleteAlbum } from "@/hooks/album/useDeleteAlbum";
-import type { AlbumSummary } from "@/types/album";
 import { useSelect } from "@/stores/SelectionStore";
 import { useShallow } from "zustand/react/shallow";
+import ConfirmDialog from "./dialogs/confirm-dialog";
 
 
 
@@ -68,18 +67,18 @@ export function Gallery({ currentAlbum, path, onOpenAlbum, onNavigate, onRoot }:
     useEffect(() => {
         if (selected.size > 0)
             setIsSelectionMode(true);
-    }, [selected]);
+    }, [selected, setIsSelectionMode]);
 
     useEffect(() => {
         if(isTransitioning) return;
         parentRef.current?.scrollTo({ top: 0 });   
         clearSelection();
-    }, [currentAlbum, isTransitioning]);
+    }, [currentAlbum, isTransitioning, clearSelection]);
 
     useEffect(() => {
         if(isTransitioning) return;
         setVisibleIds(items.map(ma => ma.id));
-    }, [items]);
+    }, [items, isTransitioning]);
 
     const virtualizer = useVirtualizer({
         count: rowCount,
@@ -103,15 +102,6 @@ export function Gallery({ currentAlbum, path, onOpenAlbum, onNavigate, onRoot }:
     const firstVisibleRow = virtualizer.range?.startIndex ?? 0;
     const firstVisibleItem = items[firstVisibleRow * columns];
     const currentLabel = firstVisibleItem ? toLabel(firstVisibleItem.takenAt) : "";
-
-    async function handleDeleteAlbum(a: AlbumSummary) {
-        try {
-            await deleteAlbum(a);
-
-        } catch {
-            alert("Error !");
-        }
-    };
 
     return (
         <>
@@ -158,17 +148,17 @@ export function Gallery({ currentAlbum, path, onOpenAlbum, onNavigate, onRoot }:
                             >
                                 <FolderIcon className="size-6 shrink-0" />
                                 <span className="min-w-0 flex-1 truncate text-sm font-medium">{a.name}</span>
-                                <Button
-                                    variant="destructive"
-                                    disabled={isPending && variables.id === a.id}
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        if (isPending) return;
-                                        handleDeleteAlbum(a);
-                                    }}
-                                >
-                                    <TrashIcon />
-                                </Button>
+                                <div onClick={e => e.stopPropagation()}>
+                                    <ConfirmDialog
+                                        action={async () => {
+                                            await deleteAlbum(a);
+                                        }}
+                                        actionLabel="Delete"
+                                        trigger={<TrashIcon />}
+                                        description="You can not undo this action, every pictures in this album will be deleted."
+                                        disabled={isPending && variables.id === a.id}
+                                    />
+                                </div>
                             </div>
                         ))}
                     </div>

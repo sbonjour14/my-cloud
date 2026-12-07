@@ -5,6 +5,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useShallow } from "zustand/react/shallow"
 import { useSelect } from "@/stores/SelectionStore";
 import { useDeleteMediaAsset } from "@/hooks/mediaAsset";
+import ConfirmDialog from "./dialogs/confirm-dialog";
 
 export default function SelectionBar({ currentAlbum }: { currentAlbum?: string }) {
     const { selected, visibles, toggleAll, closeSelectBar } = useSelect(useShallow(s => ({ selected: s.selected, visibles: s.visibleIds, toggleAll: s.toggleAll, closeSelectBar: s.close })))
@@ -37,9 +38,12 @@ export default function SelectionBar({ currentAlbum }: { currentAlbum?: string }
                     />
                 </div>
                 <span className="flex-1 font-medium">{count} selected</span>
-                <Button variant="ghost" size="icon" onClick={onDelete}>
-                    <TrashIcon />
-                </Button>
+                <ConfirmDialog
+                    trigger={<TrashIcon/>}
+                    actionLabel="Delete"
+                    description="You cannot undo this action. Every picture selected will be deleted."
+                    action={async () => onDelete()}
+                />
             </div>
         </motion.div>
     )
