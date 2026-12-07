@@ -37,7 +37,7 @@ public class OrphanedFileCleanupJob {
      * deleted, the error is logged, the record is kept, and the file is retried on
      * the next run.
      */
-    @Scheduled(cron = "0 0 3 * * *")
+    // @Scheduled(cron = "0 0 3 * * *")
     @Transactional
     public void cleanupOrphanedFiles() {
         List<StoredFile> orphaned = storedFileRepository.findOrphaned();
