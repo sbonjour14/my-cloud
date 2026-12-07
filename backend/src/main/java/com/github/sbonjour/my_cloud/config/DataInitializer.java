@@ -18,7 +18,7 @@ import lombok.extern.slf4j.Slf4j;
  * Creates the administrator account (and its root album) from the
  * {@code root.*} properties if it does not exist yet.
  */
-@Slf4j 
+@Slf4j
 @Configuration
 public class DataInitializer {
 
@@ -26,6 +26,11 @@ public class DataInitializer {
     private String rootUsername;
     @Value("${root.password}")
     private String rootPassword;
+
+    @Value("${user.username}")
+    private String userUsername;
+    @Value("${user.password}")
+    private String userPassword;
 
     /**
      * Creates the administrator user and their root album if no user exists
@@ -36,20 +41,31 @@ public class DataInitializer {
      * @param passwordEncoder the encoder used to hash the administrator password
      * @return the runner executed once at startup
      */
-     @Bean
-     CommandLineRunner initUsers(UserRepository userRepository, AlbumService albumService,
-             PasswordEncoder passwordEncoder) {
-         return args -> {
-             if (userRepository.findByUsername(rootUsername).isPresent())
-                 return;
+    @Bean
+    CommandLineRunner initUsers(UserRepository userRepository, AlbumService albumService,
+            PasswordEncoder passwordEncoder) {
+        return args -> {
+            if (userRepository.findByUsername(rootUsername).isEmpty()) {
 
-             User admin = userRepository.save(User.builder()
-                     .username(rootUsername)
-                     .password(passwordEncoder.encode(rootPassword))
-                     .role(Role.ADMIN)
-                     .build());
-             albumService.createRootAlbum(admin);
-             log.info("Administrator account created: {}", rootUsername);
-         };
-     }
+                User admin = userRepository.save(User.builder()
+                        .username(rootUsername)
+                        .password(passwordEncoder.encode(rootPassword))
+                        .role(Role.ADMIN)
+                        .build());
+                albumService.createRootAlbum(admin);
+                log.info("Administrator account created: {}", rootUsername);
+            }
+            if(userRepository.findByUsername(userUsername).isEmpty()) {
+                User user = userRepository.save(User.builder()
+                        .username(userUsername)
+                        .password(passwordEncoder.encode(userPassword))
+                        .role(Role.USER)
+                        .build());
+                albumService.createRootAlbum(user);
+                log.info("Administrator account created: {}", userUsername);
+
+            }
+
+        };
+    }
 }
