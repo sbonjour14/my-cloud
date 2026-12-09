@@ -25,7 +25,7 @@ export function HomePage() {
 
 	return (
 		<div className="flex h-screen w-full flex-col overflow-hidden">
-			<Header />
+			<Header currentAlbum={currentAlbum}/>
 			<UploadPanel />
 			<main className="flex min-h-0 flex-1 flex-col">
 				<Gallery

@@ -11,7 +11,6 @@ function UploadPanelContent({
     uploads,
     className,
 }: UploadPanelProps & { uploads: UploadSession[] }) {
-    const cancel = useUploadStore(s => s.cancel);
     const close = useUploadStore(s => s.close);
     const [open, setOpen] = useState(true);
 
@@ -29,7 +28,6 @@ function UploadPanelContent({
     const clearAll = () => {
         [...uploads].forEach(item => {
             if (item.status === "COMPLETE") close(item.id);
-            else cancel(item.id);
         });
     };
 
