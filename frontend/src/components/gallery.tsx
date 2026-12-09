@@ -5,7 +5,7 @@ import type { AlbumCrumb, ScrollParams } from "@/types";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { cn } from "cn";
 import { FolderIcon, TrashIcon } from "lucide-react";
-import { Fragment, useEffect, useMemo, useRef} from "react";
+import { Fragment, useEffect, useMemo, useRef, useState} from "react";
 import MediaAssetCard from "./media-asset/media-asset-card";
 import { Spinner } from "./ui/spinner";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "./ui/breadcrumb";
@@ -13,6 +13,7 @@ import { useDeleteAlbum } from "@/hooks/album/useDeleteAlbum";
 import { useSelect } from "@/stores/SelectionStore";
 import { useShallow } from "zustand/react/shallow";
 import ConfirmDialog from "./dialogs/confirm-dialog";
+import MediaViewer from "./media-viewer";
 
 
 
@@ -50,6 +51,9 @@ export function Gallery({ currentAlbum, path, onOpenAlbum, onNavigate, onRoot }:
         size: 30,
         albumId: currentAlbum,
     };
+
+    const [viewerOpen, setViewerOpen] = useState(false);
+    const [openIndex, setOpenIndex] = useState<number | null>(null);
 
     const parentRef = useRef<HTMLDivElement>(null);
     const { ref, columns } = useGridColumns();
@@ -102,6 +106,19 @@ export function Gallery({ currentAlbum, path, onOpenAlbum, onNavigate, onRoot }:
     const firstVisibleRow = virtualizer.range?.startIndex ?? 0;
     const firstVisibleItem = items[firstVisibleRow * columns];
     const currentLabel = firstVisibleItem ? toLabel(firstVisibleItem.takenAt) : "";
+
+
+    const openCarrousel = (id: string) => {
+        if(isSelectionMode)
+            return;
+        const index:number = items.findIndex(ma => ma.id === id);
+
+        if(index === -1)
+            return;
+
+        setOpenIndex(index);
+        setViewerOpen(true);
+    }
 
     return (
         <>
@@ -181,7 +198,7 @@ export function Gallery({ currentAlbum, path, onOpenAlbum, onNavigate, onRoot }:
                                     style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
                                 >
                                     {items.slice(vr.index * columns, (vr.index + 1) * columns).map((ma) => (
-                                        <MediaAssetCard isSelected={selected.has(ma.id)} isSelectionMode={isSelectionMode} toggleSelected={toggle} key={ma.id} ma={ma} />
+                                        <MediaAssetCard onClick={() => openCarrousel(ma.id)}isSelected={selected.has(ma.id)} isSelectionMode={isSelectionMode} toggleSelected={toggle} key={ma.id} ma={ma} />
                                     ))}
                                 </div>
                             </div>
@@ -189,6 +206,18 @@ export function Gallery({ currentAlbum, path, onOpenAlbum, onNavigate, onRoot }:
                     </div>
                     {isFetchingNextPage && <Spinner />}
                 </div>
+                {openIndex !== null && (
+                    <MediaViewer
+                        open={viewerOpen}
+                        initIndex={openIndex}
+                        items={items}
+                        hasNext={hasNextPage}
+                        isFetchingNext={isFetchingNextPage}
+                        fetchNextPage={() => fetchNextPage()}
+                        onClose={() => setViewerOpen(false)}
+                        onExited={() => setOpenIndex(null)}
+                    />
+                )}
             </div>
         </>
     );

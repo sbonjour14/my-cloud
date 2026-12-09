@@ -5,7 +5,6 @@ import RegisterPage from "./pages/RegisterPage";
 import { HomePage } from "./pages/HomePage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { UnauthorizedPage } from "./pages/401Page";
-import MediaAssetPage from "./pages/MediaAssetPage";
 
 export default function App() {
   return (
@@ -16,7 +15,6 @@ export default function App() {
 
       <Route element={<ProtectedRoute />}>
         <Route path="/home" element={<HomePage />} />
-        <Route path="/media/:id" element={<MediaAssetPage />} />
         <Route path="/" element={<HomePage />} />
       </Route>
 

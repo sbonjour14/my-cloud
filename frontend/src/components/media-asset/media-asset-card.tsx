@@ -7,12 +7,10 @@ import { cn } from "cn";
 import { Checkbox } from "../ui/checkbox";
 import { AnimatePresence, motion } from "motion/react"
 import { Skeleton } from "../ui/skeleton";
-import { useNavigate } from "react-router-dom";
 
-export default function MediaAssetCard({ ma, isSelectionMode, isSelected, toggleSelected }: { ma: MediaAssetSummary, isSelectionMode: boolean, isSelected: boolean, toggleSelected: (id: string) => void }) {
+export default function MediaAssetCard({ onClick, ma, isSelectionMode, isSelected, toggleSelected }: { onClick: () => void, ma: MediaAssetSummary, isSelectionMode: boolean, isSelected: boolean, toggleSelected: (id: string) => void }) {
 
     const TypeIcon = ma.type === "VIDEO" ? Video : ImageIcon;
-    const navigate = useNavigate();
     const [loaded, setLoaded] = useState(false);
 
     const getThumbnailUrl = () => {
@@ -21,21 +19,18 @@ export default function MediaAssetCard({ ma, isSelectionMode, isSelected, toggle
 
     const longPress = useLongPress({
         onLongPress: () => toggleSelected(ma.id),
-        onClick: (e) => { e.stopPropagation(); if (isSelectionMode) toggleSelected(ma.id) },
+        onClick: (e) => {
+            e.stopPropagation();
+            if (isSelectionMode) toggleSelected(ma.id);
+            else onClick();
+        },
         delay: 300
     });
-    const handleClick = () => {
-        if (isSelectionMode)
-            toggleSelected(ma.id);
-        else
-            navigate(`/media/${ma.id}`);
-    };
 
     return (
         <Card
             {...longPress}
             className="group w-full min-w-0 cursor-pointer gap-0 rounded-none border-0 p-0! shadow-none ring-0! select-none [-webkit-touch-callout:none]"
-            onClick={() => handleClick()}
         >
             <CardContent className="border-0! p-0! ring-0!">
                 <div className="relative aspect-square w-full overflow-hidden bg-background">
@@ -53,7 +48,7 @@ export default function MediaAssetCard({ ma, isSelectionMode, isSelected, toggle
                                     exit={{ opacity: 0 }}
                                     transition={{ duration: 0.3 }}
                                 >
-                                    <Checkbox checked={isSelected} className={"pointer-events-none"}/>
+                                    <Checkbox checked={isSelected} className={"pointer-events-none"} />
                                 </motion.div>
                             )}
                         </AnimatePresence>
